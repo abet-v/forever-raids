@@ -378,3 +378,5 @@ export type LiveEvent =
   | { type: 'raid-deleted'; raidId: number }
   | { type: 'character'; characterId: number }
   | { type: 'settings' }
+  /** Loot of a raid changed (import, correction, item names and icons arriving from Wowhead). */
+  | { type: 'loot'; raidId: number }

@@ -25,8 +25,11 @@ import { createRosterDirectory, syncArmoryGuild } from './gear/directory.ts'
 import { BACKGROUND_WAIT_MS } from './gear/http.ts'
 import { MAX_QUERY_LENGTH, MAX_SUGGESTIONS } from './gear/name-search.ts'
 import { normalizeName, parseFullName } from './names.ts'
+import { decodeLootCode } from './loot/code.ts'
+import { LootStore } from './loot/store.ts'
 import type { Repo } from './repo.ts'
 import type { DiscordService, GearService } from './services.ts'
+import { LOOT_KINDS } from '../shared/loot.ts'
 import {
   CLASS_KEYS,
   RAID_STATUSES,
@@ -165,6 +168,56 @@ const armorySearchSchema = z.object({
 
 const armoryLookupSchema = z.object({ name: z.string().max(50), surname: z.string().max(50) })
 
+/** A pasted loot code: the body limit (256 KB) bounds it anyway. */
+const lootCodeSchema = z.object({ code: z.string().min(1).max(250_000) })
+
+const lootImportSchema = lootCodeSchema.extend({
+  markAttendance: z.boolean().default(true),
+  markBosses: z.boolean().default(true),
+})
+
+const roll = z.number().int().min(0).max(1_000_000)
+
+const lootAddSchema = z.object({
+  /** Item id, Wowhead link or game item string. */
+  item: z.union([z.number().int().positive().max(10_000_000), z.string().trim().min(1).max(500)]),
+  characterId: id.nullish(),
+  playerName: z.string().trim().max(60).nullish(),
+  playerClass: classKey.nullish(),
+  kind: z.enum(LOOT_KINDS),
+  roll: roll.nullish(),
+  bossKey: z.string().max(40).nullish(),
+  note: nullableText(200),
+  traded: z.boolean().optional(),
+})
+
+const lootPatchSchema = z
+  .object({
+    characterId: id.nullable(),
+    playerName: z.string().trim().max(60).nullable(),
+    playerClass: classKey.nullable(),
+    kind: z.enum(LOOT_KINDS),
+    roll: roll.nullable(),
+    bossKey: z.string().max(40).nullable(),
+    note: nullableText(200),
+    traded: z.boolean(),
+  })
+  .partial()
+
+/**
+ * Item id from what an officer typed: "18205", a Wowhead link (".../item=18205/collier...") or
+ * a game item string ("item:18205:..."). Throws ValidationError.
+ */
+export function parseItemRef(raw: number | string): number {
+  if (typeof raw === 'number') return raw
+  const text = raw.trim()
+  const m = /^(\d+)$/.exec(text) ?? /item[=/:](\d+)/i.exec(text)
+  const itemId = m ? Number(m[1]) : NaN
+  if (!Number.isInteger(itemId) || itemId <= 0 || itemId > 10_000_000)
+    throw new ValidationError('Donne le numéro de l’objet ou son lien Wowhead (…/item=12345).')
+  return itemId
+}
+
 function validate<T>(schema: z.ZodType<T>, data: unknown): T {
   const res = schema.safeParse(data)
   if (!res.success) {
@@ -213,6 +266,10 @@ const MAX_EVENT_STREAMS = 200
 const REFRESH_COOLDOWN_MS = 2 * 60_000
 /** Saving a new guild name waits this long for the armory; a later answer still lands (live update). */
 const GUILD_LOOKUP_WAIT_MS = 4000
+/** A raid's loot asks Wowhead for its missing item names and icons at most this often. */
+const LOOT_ITEMS_RETRY_MS = 10 * 60_000
+/** Items asked at once (the gear module paces Wowhead's requests). */
+const LOOT_ITEMS_BATCH = 200
 
 function param(c: Context, name: string): number {
   const res = id.safeParse(c.req.param(name))
@@ -240,6 +297,8 @@ export function createApp(deps: AppDeps) {
   const directory = deps.gear?.directory ?? createRosterDirectory(repo)
 
   const emit = (e: LiveEvent) => bus.emit(e)
+  const loot = new LootStore(repo, { timeZone: config.timezone })
+  const lootItemsAskedAt = new Map<number, number>()
 
   app.onError((err, c) => {
     if (err instanceof HttpError) return c.json({ error: err.code, message: err.message }, err.status as 400)
@@ -581,6 +640,91 @@ export function createApp(deps: AppDeps) {
     emit({ type: 'character', characterId: signup.characterId })
     return c.json({ ok: true })
   })
+
+  // ---- loot (in-game add-on imports, officers' corrections) -----------------------
+
+  /**
+   * Fetches Wowhead's names and icons of the raid's items the site never asked about, in the
+   * background, then tells open pages. `force` skips the retry delay (new items just arrived).
+   */
+  function fetchLootItems(raidId: number, force = false): void {
+    const gear = deps.gear
+    if (!gear?.cacheItems) return
+    const now = Date.now()
+    if (!force && now - (lootItemsAskedAt.get(raidId) ?? 0) < LOOT_ITEMS_RETRY_MS) return
+    const missing = loot.itemsNotCached(loot.raidItemIds(raidId)).slice(0, LOOT_ITEMS_BATCH)
+    if (missing.length === 0) return
+    lootItemsAskedAt.set(raidId, now)
+    gear
+      .cacheItems(missing)
+      .then(() => {
+        if (loot.itemsNotCached(missing).length < missing.length) emit({ type: 'loot', raidId })
+      })
+      .catch((err: unknown) => console.warn('[loot] item data not fetched', err instanceof Error ? err.message : err))
+  }
+
+  api.get('/raids/:id/loot', (c) => {
+    const raidId = param(c, 'id')
+    const result = loot.raidLoot(raidId)
+    fetchLootItems(raidId)
+    return c.json(result)
+  })
+
+  api.post('/raids/:id/loot/preview', requireOfficer(), async (c) => {
+    const raidId = param(c, 'id')
+    const { code } = await readJson(c, lootCodeSchema)
+    repo.requireRaid(raidId)
+    return c.json(loot.preview(raidId, decodeLootCode(code)))
+  })
+
+  api.post('/raids/:id/loot/import', requireOfficer(), async (c) => {
+    const raidId = param(c, 'id')
+    const { code, markAttendance, markBosses } = await readJson(c, lootImportSchema)
+    repo.requireRaid(raidId)
+    const result = loot.importSession(raidId, decodeLootCode(code), { markAttendance, markBosses }, actorOf(c))
+    emit({ type: 'loot', raidId })
+    // Presence and bosses are the raid's own fields (and the Discord announcement shows them).
+    if (result.attendanceMarked > 0 || result.bossesMarked > 0) emit({ type: 'raid', raidId })
+    if (result.movedFrom) emit({ type: 'loot', raidId: result.movedFrom.id })
+    fetchLootItems(raidId, true)
+    return c.json(result)
+  })
+
+  api.delete('/raids/:id/loot/imports/:session', requireOfficer(), (c) => {
+    const raidId = param(c, 'id')
+    const session = c.req.param('session')
+    if (!/^[A-Za-z0-9]{6,32}$/.test(session)) throw new NotFoundError('Cet import n’existe pas dans ce raid')
+    loot.deleteSession(raidId, session, actorOf(c))
+    emit({ type: 'loot', raidId })
+    return c.json(loot.raidLoot(raidId))
+  })
+
+  api.post('/raids/:id/loot', requireOfficer(), async (c) => {
+    const raidId = param(c, 'id')
+    const input = await readJson(c, lootAddSchema)
+    const award = loot.addAward(raidId, { ...input, itemId: parseItemRef(input.item) }, actorOf(c))
+    emit({ type: 'loot', raidId })
+    fetchLootItems(raidId, true)
+    return c.json(award, 201)
+  })
+
+  api.patch('/loot/:id', requireOfficer(), async (c) => {
+    const awardId = param(c, 'id')
+    const patch = await readJson(c, lootPatchSchema)
+    const award = loot.updateAward(awardId, patch, actorOf(c))
+    emit({ type: 'loot', raidId: award.raidId })
+    return c.json(award)
+  })
+
+  api.delete('/loot/:id', requireOfficer(), (c) => {
+    const award = loot.deleteAward(param(c, 'id'), actorOf(c))
+    emit({ type: 'loot', raidId: award.raidId })
+    return c.json({ ok: true })
+  })
+
+  api.get('/characters/:id/loot', (c) => c.json(loot.characterLoot(param(c, 'id'))))
+
+  api.get('/loot', (c) => c.json(loot.overview()))
 
   // ---- characters ------------------------------------------------------------
 

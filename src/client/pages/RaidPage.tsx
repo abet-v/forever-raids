@@ -1,10 +1,11 @@
 // Raid page: header with the officer actions, then tabs kept in the URL:
-// /raids/:id (Inscriptions), /raids/:id/compo, /raids/:id/groupes, /raids/:id/bilan.
+// /raids/:id (Inscriptions), /raids/:id/compo, /raids/:id/groupes, /raids/:id/bilan,
+// /raids/:id/butin.
 
 import { lazy, Suspense, useEffect } from 'react'
 import { Link, useLocation, useParams } from 'wouter'
 import { useQueryClient } from '@tanstack/react-query'
-import { ApiError, qk, useConfig, useIsOfficer, useRaid } from '../api.ts'
+import { ApiError, qk, useConfig, useIsOfficer, useRaid, useRaidLoot } from '../api.ts'
 import { EmptyState, ErrorBox, Loading, Tabs, clsx, type TabItem } from '../components/ui.tsx'
 import type { RaidDetail } from '../../shared/types.ts'
 import { ArrowLeftIcon } from '../features/raid/icons.tsx'
@@ -20,12 +21,14 @@ import { canSeeReport, resolveTab, tabHref, type RaidTab } from '../features/rai
 // The composition and group tabs carry their own heavier code (drag and drop): load on demand.
 const CompoTab = lazy(() => import('../features/raid/CompoTab.tsx').then((m) => ({ default: m.CompoTab })))
 const GroupsTab = lazy(() => import('../features/raid/GroupsTab.tsx').then((m) => ({ default: m.GroupsTab })))
+const RaidLootTab = lazy(() => import('../features/loot/RaidLootTab.tsx').then((m) => ({ default: m.RaidLootTab })))
 
 const TAB_LABELS: Record<RaidTab, string> = {
   inscriptions: 'Inscriptions',
   compo: 'Compo',
   groupes: 'Groupes',
   bilan: 'Bilan',
+  butin: 'Butin',
 }
 
 export default function RaidPage() {
@@ -93,7 +96,11 @@ function RaidView({ raid, tabParam }: { raid: RaidDetail; tabParam: string | und
   const guildName = useConfig().data?.guildName
   const [, navigate] = useLocation()
   const reportVisible = canSeeReport(raid, officer)
-  const tab = resolveTab(tabParam, reportVisible)
+  const loot = useRaidLoot(raid.id)
+  const hasLoot = !!loot.data && (loot.data.awards.length > 0 || loot.data.reserves.length > 0)
+  // While the loot loads, a link to the loot tab waits for it instead of falling back.
+  const lootVisible = officer || hasLoot || (tabParam === 'butin' && loot.isPending)
+  const tab = resolveTab(tabParam, reportVisible, lootVisible)
   const present = raid.signups.filter((s) => isPresentStatus(s.status)).length
   const phase = raidPhase(raid)
   const fromHistory = phase === 'done' || phase === 'cancelled' || phase === 'unclosed'
@@ -129,6 +136,7 @@ function RaidView({ raid, tabParam }: { raid: RaidDetail; tabParam: string | und
     { key: 'groupes', label: TAB_LABELS.groupes },
   ]
   if (reportVisible) items.push({ key: 'bilan', label: TAB_LABELS.bilan })
+  if (lootVisible) items.push({ key: 'butin', label: TAB_LABELS.butin })
 
   return (
     <div className="flex flex-col gap-5">
@@ -151,6 +159,7 @@ function RaidView({ raid, tabParam }: { raid: RaidDetail; tabParam: string | und
               {tab === 'compo' && <CompoTab raid={raid} />}
               {tab === 'groupes' && <GroupsTab raid={raid} />}
               {tab === 'bilan' && <ReportTab raid={raid} />}
+              {tab === 'butin' && <RaidLootTab raid={raid} />}
             </Suspense>
           </TabBoundary>
         </div>

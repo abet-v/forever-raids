@@ -24,6 +24,11 @@ export function formatLongDate(iso: string): string {
   return capitalize(longDateFmt.format(new Date(iso)))
 }
 
+/** "mardi 2 décembre 2026", inside a sentence. */
+export function formatDay(iso: string): string {
+  return longDateFmt.format(new Date(iso))
+}
+
 /** "2 déc. 2026" */
 export function formatShortDate(iso: string): string {
   return shortDateFmt.format(new Date(iso))

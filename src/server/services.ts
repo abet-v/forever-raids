@@ -51,6 +51,11 @@ export interface GearService {
    * refresh (so creating characters in bulk cannot pile up armory requests).
    */
   refreshSoon(characterId: number): void
+  /**
+   * Fetches Wowhead's data (names, quality, icon) of these items into the item cache, skipping
+   * the fresh ones. Never throws. Optional: test doubles leave it out.
+   */
+  cacheItems?(itemIds: readonly number[]): Promise<void>
   /** Stops background jobs (periodic refresh). */
   shutdown(): void
 }

@@ -202,6 +202,18 @@ export function Tabs<K extends string>({
   className?: string
 }) {
   const refs = useRef<Record<string, HTMLButtonElement | null>>({})
+  const listRef = useRef<HTMLDivElement>(null)
+  // A bar wider than the screen (five tabs on a phone) scrolls sideways: keep the active tab
+  // in view, without scrolling the page itself as scrollIntoView would.
+  useEffect(() => {
+    const list = listRef.current
+    const tab = refs.current[value]
+    if (!list || !tab) return
+    const outer = list.getBoundingClientRect()
+    const inner = tab.getBoundingClientRect()
+    if (inner.left < outer.left) list.scrollLeft -= outer.left - inner.left + 8
+    else if (inner.right > outer.right) list.scrollLeft += inner.right - outer.right + 8
+  }, [value])
   const onKeyDown = (e: React.KeyboardEvent) => {
     const idx = items.findIndex((i) => i.key === value)
     let next = -1
@@ -216,6 +228,7 @@ export function Tabs<K extends string>({
   }
   return (
     <div
+      ref={listRef}
       role="tablist"
       onKeyDown={onKeyDown}
       className={clsx('scrollbar-thin -mx-1 flex gap-1 overflow-x-auto border-b border-line px-1', className)}

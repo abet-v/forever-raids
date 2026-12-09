@@ -260,6 +260,9 @@ export function createGearService(deps: GearServiceDeps): GearService {
     parseImport,
     directory,
     refreshSoon,
+    async cacheItems(itemIds) {
+      await enricher.lookup(itemIds)
+    },
     shutdown() {
       refresher?.stop()
     },
