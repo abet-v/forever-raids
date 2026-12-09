@@ -1,4 +1,4 @@
--- Forever Raids, loot module: events, /butin, Alt+click on items, soft reserves in tooltips.
+-- BigoutsNaddon, loot module: events, /butin, Alt+click on items, soft reserves in tooltips.
 
 local ADDON, ns = ...
 local U, S, C, R, A, T, UI = ns.Util, ns.Store, ns.Comm, ns.Rolls, ns.Awards, ns.Trade, ns.UI
@@ -96,7 +96,22 @@ local function onRoster()
   end)
 end
 
+-- Up to 2.0.0 the add-on was called ForeverRaids. Both loaded would mean two loot windows and
+-- every roll announced twice, so the old one is turned off (all characters) from the next
+-- /reload, and the player is told to delete its folder.
+local OLD_ADDON = "ForeverRaids"
+local function retireOldAddon()
+  local addons = C_AddOns
+  if not (addons and addons.IsAddOnLoaded and addons.DisableAddOn) then return end
+  if not addons.IsAddOnLoaded(OLD_ADDON) then return end
+  addons.DisableAddOn(OLD_ADDON)
+  if addons.SaveAddOns then addons.SaveAddOns() end
+  U.Print("l'ancien add-on " .. OLD_ADDON .. " est encore installé. Il est désactivé dès ton prochain /reload,"
+    .. " et tu peux supprimer son dossier dans Interface/AddOns.")
+end
+
 local events = {
+  PLAYER_LOGIN = retireOldAddon,
   CHAT_MSG_SYSTEM = function(message) R.OnSystemMessage(message) end,
   CHAT_MSG_LOOT = function(message) A.OnLootMessage(message) end,
   LOOT_OPENED = function(...) ns.LootWindow.OnOpened(...) end,
@@ -131,12 +146,12 @@ frame:SetScript("OnEvent", function(self, event, ...)
   if handler then handler(...) end
 end)
 
-SLASH_FOREVERRAIDSLOOT1 = "/butin"
-SLASH_FOREVERRAIDSLOOT2 = "/floot"
-SlashCmdList.FOREVERRAIDSLOOT = command
+SLASH_BIGOUTSNADDONLOOT1 = "/butin"
+SLASH_BIGOUTSNADDONLOOT2 = "/floot"
+SlashCmdList.BIGOUTSNADDONLOOT = command
 
 -- Addon compartment (the add-on list next to the minimap).
-function ForeverRaids_OnAddonCompartmentClick()
+function BigoutsNaddon_OnAddonCompartmentClick()
   UI.ToggleMaster()
 end
 

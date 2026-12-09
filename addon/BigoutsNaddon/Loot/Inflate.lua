@@ -1,4 +1,4 @@
--- Forever Raids, loot module: DEFLATE decompression (RFC 1951) with the zlib wrapper
+-- BigoutsNaddon, loot module: DEFLATE decompression (RFC 1951) with the zlib wrapper
 -- (RFC 1950), in plain Lua 5.1 arithmetic. It reads the compressed soft-reserve exports of
 -- softres.it. Small inputs only (a few hundred KB at most), so clarity beats speed: this is a
 -- port of zlib's puff.c, which decodes Huffman codes bit by bit.

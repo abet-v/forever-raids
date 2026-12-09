@@ -8,9 +8,9 @@ import { addonFiles, buildAddonZip } from '../../scripts/build-addon.ts'
 import { WARDEN_STAFF, fakeFetch, testService, testRepo, wowheadRoute } from './fixtures/gear/helpers.ts'
 
 const root = new URL('../../', import.meta.url)
-const addonDir = new URL('addon/ForeverRaids/', root)
-const luaPath = new URL('ForeverRaids.lua', addonDir)
-const tocPath = new URL('ForeverRaids.toc', addonDir)
+const addonDir = new URL('addon/BigoutsNaddon/', root)
+const luaPath = new URL('BigoutsNaddon.lua', addonDir)
+const tocPath = new URL('BigoutsNaddon.toc', addonDir)
 const harness = new URL('./fixtures/gear/wow-harness.lua', import.meta.url)
 
 /** WoW runs Lua 5.1; LuaJIT is close enough. Missing interpreter: the Lua test is skipped. */
@@ -32,20 +32,20 @@ describe('in-game add-on', () => {
   it('declares Forever’s interface and loads its Lua file', () => {
     const toc = fs.readFileSync(tocPath, 'utf8')
     expect(toc).toMatch(/^## Interface: 16001$/m)
-    expect(toc).toMatch(/^ForeverRaids\.lua$/m)
-    // /fraid saves nothing; the loot module (/butin) keeps its sessions in ForeverRaidsDB.
-    expect(toc).toMatch(/^## SavedVariables: ForeverRaidsDB$/m)
+    expect(toc).toMatch(/^BigoutsNaddon\.lua$/m)
+    // /fraid saves nothing; the loot module (/butin) keeps its sessions in BigoutsNaddonDB.
+    expect(toc).toMatch(/^## SavedVariables: BigoutsNaddonDB$/m)
   })
 
-  it('zips every source file so the archive extracts as ForeverRaids/', () => {
+  it('zips every source file so the archive extracts as BigoutsNaddon/', () => {
     const files = unzipSync(buildAddonZip())
     const names = Object.keys(files).filter((n) => !n.endsWith('/')).sort()
-    expect(names).toEqual(addonFiles().map((rel) => `ForeverRaids/${rel}`))
-    expect(names).toContain('ForeverRaids/ForeverRaids.lua')
-    expect(names).toContain('ForeverRaids/ForeverRaids.toc')
+    expect(names).toEqual(addonFiles().map((rel) => `BigoutsNaddon/${rel}`))
+    expect(names).toContain('BigoutsNaddon/BigoutsNaddon.lua')
+    expect(names).toContain('BigoutsNaddon/BigoutsNaddon.toc')
     for (const name of names) {
-      const source = fs.readFileSync(new URL(name.replace('ForeverRaids/', ''), addonDir))
-      expect(Buffer.from(files[name]!).equals(source), `${name} differs from addon/ForeverRaids`).toBe(true)
+      const source = fs.readFileSync(new URL(name.replace('BigoutsNaddon/', ''), addonDir))
+      expect(Buffer.from(files[name]!).equals(source), `${name} differs from addon/BigoutsNaddon`).toBe(true)
     }
   })
 

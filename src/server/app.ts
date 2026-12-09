@@ -29,6 +29,7 @@ import { decodeLootCode } from './loot/code.ts'
 import { LootStore } from './loot/store.ts'
 import type { Repo } from './repo.ts'
 import type { DiscordService, GearService } from './services.ts'
+import { ADDON_ZIP_PATH, OLD_ADDON_ZIP_PATH } from '../shared/addon.ts'
 import { LOOT_KINDS } from '../shared/loot.ts'
 import {
   CLASS_KEYS,
@@ -941,6 +942,9 @@ export function createApp(deps: AppDeps) {
   })
 
   app.route('/api', api)
+
+  // The add-on was called ForeverRaids up to 2.0.0: links to that zip shared on Discord still work.
+  app.get(OLD_ADDON_ZIP_PATH, (c) => c.redirect(ADDON_ZIP_PATH))
 
   // ---- static client (production build) ---------------------------------------
 

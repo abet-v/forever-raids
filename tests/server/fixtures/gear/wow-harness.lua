@@ -1,6 +1,6 @@
--- Runs addon/ForeverRaids/ForeverRaids.lua outside the game, with just enough of the WoW API
+-- Runs addon/BigoutsNaddon/BigoutsNaddon.lua outside the game, with just enough of the WoW API
 -- stubbed for /fraid: a level 60 Night Elf druid in bear spec with a few items.
--- Usage: lua5.1 wow-harness.lua path/to/ForeverRaids.lua [scenario]
+-- Usage: lua5.1 wow-harness.lua path/to/BigoutsNaddon.lua [scenario]
 -- Scenarios: "default"; "class-talents" (no C_SpecializationInfo, the talent config comes
 -- from C_ClassTalents instead).
 -- Prints KEY=value lines for tests/server/gear-addon.test.ts.
@@ -120,15 +120,15 @@ C_Item = {
 -- Run ------------------------------------------------------------------------------------------
 
 local chunk = assert(loadfile(arg[1]))
-chunk("ForeverRaids", {})
-assert(SlashCmdList.FOREVERRAIDS, "slash command not registered")
-assert(SLASH_FOREVERRAIDS1 == "/fraid", "wrong slash command")
-SlashCmdList.FOREVERRAIDS("")
+chunk("BigoutsNaddon", {})
+assert(SlashCmdList.BIGOUTSNADDON, "slash command not registered")
+assert(SLASH_BIGOUTSNADDON1 == "/fraid", "wrong slash command")
+SlashCmdList.BIGOUTSNADDON("")
 
 local box, window, texts = nil, nil, {}
 for _, frame in ipairs(created) do
   if frame.kind == "EditBox" then box = frame end
-  if frame.name == "ForeverRaidsExportFrame" then window = frame end
+  if frame.name == "BigoutsNaddonExportFrame" then window = frame end
 end
 assert(box and box.text, "no export box")
 
@@ -140,7 +140,7 @@ local restored = box.text == code
 
 local special = false
 for _, name in ipairs(UISpecialFrames) do
-  if name == "ForeverRaidsExportFrame" then special = true end
+  if name == "BigoutsNaddonExportFrame" then special = true end
 end
 
 local focusedWhenShown = box.focused == true

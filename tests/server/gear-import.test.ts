@@ -18,7 +18,7 @@ interface AddonData {
   items: [number, string, number][]
 }
 
-/** Builds a code the way ForeverRaids.lua does: "!FR1!" + base64url (no padding) of the JSON. */
+/** Builds a code the way BigoutsNaddon.lua does: "!FR1!" + base64url (no padding) of the JSON. */
 function addonCode(data: AddonData): string {
   const json = JSON.stringify({ v: 1, ...data })
   return `!FR1!${Buffer.from(json, 'utf8').toString('base64url')}`

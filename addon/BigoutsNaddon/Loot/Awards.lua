@@ -1,4 +1,4 @@
--- Forever Raids, loot module: items to hand out and awards.
+-- BigoutsNaddon, loot module: items to hand out and awards.
 --
 -- The items to hand out come from the corpses the master looter opens (LootWindow.lua) or reach
 -- the master looter's bags (from S.settings.minQuality on, in a raid group). An award ties an item

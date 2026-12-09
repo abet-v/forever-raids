@@ -1,4 +1,4 @@
--- Forever Raids, loot module: rolls.
+-- BigoutsNaddon, loot module: rolls.
 --
 -- The master looter puts an item up: the add-on announces it (raid warning when allowed), counts
 -- down, reads every /roll from the system messages (RANDOM_ROLL_RESULT, whatever the client's

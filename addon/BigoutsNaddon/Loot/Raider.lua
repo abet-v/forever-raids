@@ -1,4 +1,4 @@
--- Forever Raids, loot module: the raider's side. When the master looter (or a leader) starts a
+-- BigoutsNaddon, loot module: the raider's side. When the master looter (or a leader) starts a
 -- roll, a small window offers Besoin (/roll 100), Second (/roll 99) and Passer, or a single
 -- button on an item soft-reserved by a few players or on a tie. The buttons only roll the dice:
 -- the result is the game's own /roll, which everyone sees in chat.

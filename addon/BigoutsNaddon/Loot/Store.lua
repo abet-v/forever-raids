@@ -1,4 +1,4 @@
--- Forever Raids, loot module: saved data (ForeverRaidsDB.loot) and raid sessions.
+-- BigoutsNaddon, loot module: saved data (BigoutsNaddonDB.loot) and raid sessions.
 --
 -- A session is one raid night in one instance: the items the master looter received, the
 -- awards, the bosses killed, the players seen and the soft reserves used. It is what /butin
@@ -39,8 +39,8 @@ function S.Notify(topic, ...)
 end
 
 function S.Init()
-  if type(ForeverRaidsDB) ~= "table" then ForeverRaidsDB = {} end
-  local db = ForeverRaidsDB
+  if type(BigoutsNaddonDB) ~= "table" then BigoutsNaddonDB = {} end
+  local db = BigoutsNaddonDB
   if type(db.loot) ~= "table" then db.loot = {} end
   local loot = db.loot
   loot.version = 1
@@ -74,10 +74,12 @@ function S.Current()
   return S.Find(S.db.current)
 end
 
---- The raid instance the player is in: { name, instanceId, size } and true, or a bare zone.
+--- The instance the player raids in: { name, instanceId, size } and true, or a bare zone. A
+--- dungeon counts when the group is a raid group: the client files Upper Blackrock Spire, done at
+--- ten, as a dungeon ("party") of the Blackrock Spire map.
 function S.Zone()
   local name, kind, _, _, maxPlayers, _, _, instanceId = GetInstanceInfo()
-  if kind == "raid" then
+  if kind == "raid" or (kind == "party" and IsInRaid and IsInRaid()) then
     return { name = U.Readable(name) or "", instanceId = U.Readable(instanceId), size = U.Readable(maxPlayers) }, true
   end
   return { name = "" }, false

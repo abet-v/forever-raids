@@ -1,4 +1,4 @@
--- Forever Raids, loot module: windows.
+-- BigoutsNaddon, loot module: windows.
 --
 --   Butin du raid (/butin)   items to hand out, items owed (to trade), awards of the session
 --   Jet                      the master looter's roll: timer, rolls sorted, award, tie, cancel
@@ -176,7 +176,7 @@ local function List(parent, rowHeight, build, fill)
 end
 
 -- Only our own entry is written: assigning the StaticPopupDialogs global itself would taint it.
-StaticPopupDialogs.FOREVERRAIDS_LOOT_CONFIRM = {
+StaticPopupDialogs.BIGOUTSNADDON_LOOT_CONFIRM = {
   text = "%s",
   button1 = YES or "Oui",
   button2 = NO or "Non",
@@ -189,7 +189,7 @@ StaticPopupDialogs.FOREVERRAIDS_LOOT_CONFIRM = {
 
 local function confirm(text, onYes)
   if StaticPopup_Show then
-    StaticPopup_Show("FOREVERRAIDS_LOOT_CONFIRM", text, nil, onYes)
+    StaticPopup_Show("BIGOUTSNADDON_LOOT_CONFIRM", text, nil, onYes)
   else
     onYes()
   end
@@ -385,7 +385,7 @@ local function fillAwardRow(row, award)
 end
 
 local function createMaster()
-  local f = Window("ForeverRaidsLootFrame", "Butin du raid", 640, 430)
+  local f = Window("BigoutsNaddonLootFrame", "Butin du raid", 640, 430)
   f.session = Text(f, "GameFontHighlightSmall")
   f.session:SetPoint("TOPLEFT", f.title, "BOTTOMLEFT", 0, -6)
   f.session:SetWidth(340)
@@ -521,7 +521,7 @@ local function fillRollRow(row, entry, index)
 end
 
 local function createRoll()
-  local f = Window("ForeverRaidsRollFrame", "Jet", 400, 380)
+  local f = Window("BigoutsNaddonRollFrame", "Jet", 400, 380)
   f.item = ItemCell(f, 28)
   f.item:SetPoint("TOPLEFT", 14, -38)
   f.item:SetPoint("RIGHT", -14, 0)
@@ -741,8 +741,8 @@ end
 local popup
 
 local function createPopup()
-  local f = Window("ForeverRaidsRollPopup", "Jet de butin", 330, 132)
-  if not (S.db and S.db.positions and S.db.positions.ForeverRaidsRollPopup) then
+  local f = Window("BigoutsNaddonRollPopup", "Jet de butin", 330, 132)
+  if not (S.db and S.db.positions and S.db.positions.BigoutsNaddonRollPopup) then
     f:ClearAllPoints()
     f:SetPoint("TOP", UIParent, "TOP", 0, -140)
   end
@@ -843,7 +843,7 @@ local function fillSrRow(row, group)
 end
 
 local function createSoftRes()
-  local f = Window("ForeverRaidsSoftResFrame", "Réservations (softres.it)", 560, 470)
+  local f = Window("BigoutsNaddonSoftResFrame", "Réservations (softres.it)", 560, 470)
   f.help = Text(f, "GameFontHighlightSmall",
     "Sur softres.it : ton raid → Export → copie l'export Gargul (ou le CSV), puis colle-le ici (Ctrl+V).")
   f.help:SetPoint("TOPLEFT", f.title, "BOTTOMLEFT", 0, -6)
@@ -919,7 +919,7 @@ end
 local export
 
 local function createExport()
-  local f = Window("ForeverRaidsLootExportFrame", "Exporter vers le site", 470, 150)
+  local f = Window("BigoutsNaddonLootExportFrame", "Exporter vers le site", 470, 150)
   f.prev = Button(f, "<", 26, function() UI.ShowExport(f.index - 1) end)
   f.prev:SetPoint("TOPLEFT", 14, -38)
   f.next = Button(f, ">", 26, function() UI.ShowExport(f.index + 1) end)
@@ -984,7 +984,7 @@ end
 local settingsFrame
 
 local function createSettings()
-  local f = Window("ForeverRaidsLootSettingsFrame", "Réglages du butin", 400, 380)
+  local f = Window("BigoutsNaddonLootSettingsFrame", "Réglages du butin", 400, 380)
   local y = -42
   local function checkbox(key, label)
     local cb = CreateFrame("CheckButton", nil, f, "UICheckButtonTemplate")

@@ -2,7 +2,7 @@
 
 import type { PublicConfig } from '../../../shared/types.ts'
 import { Badge, Card, clsx } from '../../components/ui.tsx'
-import { ADDON_URL } from '../addon/addon.ts'
+import { ADDON_NAME, ADDON_URL, ADDON_ZIP_NAME } from '../addon/addon.ts'
 import { buttonLinkClass } from '../character/bits.tsx'
 import { AddonSteps } from '../character/GearImport.tsx'
 
@@ -61,9 +61,9 @@ export function ArmoryCard({ armory }: { armory: PublicConfig['armory'] }) {
 
       <div className="mt-5 border-t border-line pt-4">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-          <h3 className="font-display text-sm font-semibold tracking-wider text-gold uppercase">Add-on ForeverRaids</h3>
+          <h3 className="font-display text-sm font-semibold tracking-wider text-gold uppercase">Add-on {ADDON_NAME}</h3>
           <a href={ADDON_URL} download className={buttonLinkClass}>
-            Télécharger ForeverRaids.zip
+            Télécharger {ADDON_ZIP_NAME}
           </a>
         </div>
         <p className="mb-3 text-sm text-ink-muted">

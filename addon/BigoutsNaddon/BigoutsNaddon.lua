@@ -1,4 +1,4 @@
--- Forever Raids: /fraid shows a code describing your character for the guild's raid website:
+-- BigoutsNaddon: /fraid shows a code describing your character for the guild's raid website:
 -- name and surname, class, race, level, talent points per tree and equipped items.
 --
 -- Code format: "!FR1!" followed by the base64url (no padding) of this JSON:
@@ -12,7 +12,7 @@
 -- Ctrl+C. Nothing is saved between sessions: the code is rebuilt from the game each time.
 
 local PREFIX = "!FR1!"
-local FRAME_NAME = "ForeverRaidsExportFrame"
+local FRAME_NAME = "BigoutsNaddonExportFrame"
 local HINT = "Ctrl+C, puis colle le code sur le site : fiche de ton perso, Importer"
 
 -- Some clients hand out "secret" values in restricted contexts: treat them as missing.
@@ -23,7 +23,7 @@ local function readable(value)
 end
 
 local function chat(message)
-  print("|cffd8a83cForever Raids|r : " .. message)
+  print("|cffd8a83cBigoutsNaddon|r : " .. message)
 end
 
 ---------------------------------------------------------------------------------------------
@@ -236,7 +236,7 @@ local function createFrame()
 
   local title = f:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
   title:SetPoint("TOPLEFT", 16, -14)
-  title:SetText("Forever Raids")
+  title:SetText("BigoutsNaddon")
 
   local close = CreateFrame("Button", nil, f, "UIPanelCloseButton")
   close:SetPoint("TOPRIGHT", -3, -3)
@@ -293,5 +293,5 @@ local function showExport()
   frame.box:HighlightText()
 end
 
-SLASH_FOREVERRAIDS1 = "/fraid"
-SlashCmdList.FOREVERRAIDS = showExport
+SLASH_BIGOUTSNADDON1 = "/fraid"
+SlashCmdList.BIGOUTSNADDON = showExport

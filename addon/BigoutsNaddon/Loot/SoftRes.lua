@@ -1,4 +1,4 @@
--- Forever Raids, loot module: soft reserves imported from softres.it.
+-- BigoutsNaddon, loot module: soft reserves imported from softres.it.
 --
 -- Accepted, pasted as is:
 --   * the "Gargul" export of softres.it: standard base64 of zlib-compressed JSON
