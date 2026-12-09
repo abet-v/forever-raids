@@ -1,31 +1,60 @@
 // Zips the in-game add-on for download: addon/ForeverRaids → public/addon/ForeverRaids.zip.
 // The archive keeps the folder, so it extracts as ForeverRaids/ straight into Interface/AddOns.
-// Run: node scripts/build-addon.ts
+// Run: node scripts/build-addon.ts (npm run build and npm run dev do it). The zip is not
+// committed: tests call buildAddonZip() instead of reading it.
 
 import fs from 'node:fs'
 import path from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { zipSync, type Zippable } from 'fflate'
 
 const root = path.resolve(import.meta.dirname, '..')
-const source = path.join(root, 'addon', 'ForeverRaids')
-const target = path.join(root, 'public', 'addon', 'ForeverRaids.zip')
+export const ADDON_SOURCE = path.join(root, 'addon', 'ForeverRaids')
+export const ADDON_ZIP = path.join(root, 'public', 'addon', 'ForeverRaids.zip')
 
-const files: Zippable = {}
-let newest = 0
-for (const name of fs.readdirSync(source).sort()) {
-  const file = path.join(source, name)
-  const stat = fs.statSync(file)
-  if (!stat.isFile() || name.startsWith('.')) continue
-  files[name] = new Uint8Array(fs.readFileSync(file))
-  newest = Math.max(newest, stat.mtimeMs)
-}
-if (!files['ForeverRaids.toc'] || !files['ForeverRaids.lua']) {
-  console.error(`[addon] ForeverRaids.toc or ForeverRaids.lua missing in ${source}`)
-  process.exit(1)
+/** Files of the add-on, relative to its folder with forward slashes, sorted; dotfiles skipped. */
+export function addonFiles(source = ADDON_SOURCE): string[] {
+  const out: string[] = []
+  const walk = (dir: string, prefix: string) => {
+    for (const name of fs.readdirSync(dir).sort()) {
+      if (name.startsWith('.')) continue
+      const file = path.join(dir, name)
+      const stat = fs.statSync(file)
+      if (stat.isDirectory()) walk(file, `${prefix}${name}/`)
+      else if (stat.isFile()) out.push(`${prefix}${name}`)
+    }
+  }
+  walk(source, '')
+  return out
 }
 
-// Entries are dated like the newest source file, so an unchanged add-on gives the same zip.
-const zip = zipSync({ ForeverRaids: files }, { level: 9, mtime: new Date(newest) })
-fs.mkdirSync(path.dirname(target), { recursive: true })
-fs.writeFileSync(target, zip)
-console.log(`[addon] ${path.relative(root, target)}: ${Object.keys(files).length} files, ${zip.length} bytes`)
+/** The zip of the add-on folder, entries dated like the newest file so unchanged sources give the same bytes. */
+export function buildAddonZip(source = ADDON_SOURCE): Uint8Array {
+  const files = addonFiles(source)
+  if (!files.includes('ForeverRaids.toc') || !files.includes('ForeverRaids.lua')) {
+    throw new Error(`ForeverRaids.toc or ForeverRaids.lua missing in ${source}`)
+  }
+  const tree: Zippable = {}
+  let newest = 0
+  for (const rel of files) {
+    const file = path.join(source, ...rel.split('/'))
+    newest = Math.max(newest, fs.statSync(file).mtimeMs)
+    let node = tree
+    const parts = rel.split('/')
+    for (const dir of parts.slice(0, -1)) node = (node[dir] ??= {}) as Zippable
+    node[parts.at(-1)!] = new Uint8Array(fs.readFileSync(file))
+  }
+  return zipSync({ ForeverRaids: tree }, { level: 9, mtime: new Date(newest) })
+}
+
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  try {
+    const zip = buildAddonZip()
+    fs.mkdirSync(path.dirname(ADDON_ZIP), { recursive: true })
+    fs.writeFileSync(ADDON_ZIP, zip)
+    console.log(`[addon] ${path.relative(root, ADDON_ZIP)}: ${addonFiles().length} files, ${zip.length} bytes`)
+  } catch (err) {
+    console.error(`[addon] ${(err as Error).message}`)
+    process.exit(1)
+  }
+}

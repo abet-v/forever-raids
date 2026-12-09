@@ -4,13 +4,13 @@ import { fileURLToPath } from 'node:url'
 import { unzipSync } from 'fflate'
 import { describe, expect, it } from 'vitest'
 import { decodeAddonCode } from '../../src/server/gear/imports.ts'
+import { addonFiles, buildAddonZip } from '../../scripts/build-addon.ts'
 import { WARDEN_STAFF, fakeFetch, testService, testRepo, wowheadRoute } from './fixtures/gear/helpers.ts'
 
 const root = new URL('../../', import.meta.url)
 const addonDir = new URL('addon/ForeverRaids/', root)
 const luaPath = new URL('ForeverRaids.lua', addonDir)
 const tocPath = new URL('ForeverRaids.toc', addonDir)
-const zipPath = new URL('public/addon/ForeverRaids.zip', root)
 const harness = new URL('./fixtures/gear/wow-harness.lua', import.meta.url)
 
 /** WoW runs Lua 5.1; LuaJIT is close enough. Missing interpreter: the Lua test is skipped. */
@@ -36,15 +36,26 @@ describe('in-game add-on', () => {
     expect(toc).not.toMatch(/SavedVariables/)
   })
 
-  it('ships a zip that extracts as ForeverRaids/ with the current sources', () => {
-    const files = unzipSync(new Uint8Array(fs.readFileSync(zipPath)))
+  it('zips every source file so the archive extracts as ForeverRaids/', () => {
+    const files = unzipSync(buildAddonZip())
     const names = Object.keys(files).filter((n) => !n.endsWith('/')).sort()
-    expect(names).toEqual(['ForeverRaids/ForeverRaids.lua', 'ForeverRaids/ForeverRaids.toc'])
+    expect(names).toEqual(addonFiles().map((rel) => `ForeverRaids/${rel}`))
+    expect(names).toContain('ForeverRaids/ForeverRaids.lua')
+    expect(names).toContain('ForeverRaids/ForeverRaids.toc')
     for (const name of names) {
       const source = fs.readFileSync(new URL(name.replace('ForeverRaids/', ''), addonDir))
-      // Out of date? Run: node scripts/build-addon.ts
       expect(Buffer.from(files[name]!).equals(source), `${name} differs from addon/ForeverRaids`).toBe(true)
     }
+  })
+
+  it('lists every Lua file of the add-on in its .toc, in a folder that exists', () => {
+    const toc = fs.readFileSync(tocPath, 'utf8')
+    const listed = toc
+      .split(/\r?\n/)
+      .map((line) => line.trim())
+      .filter((line) => line && !line.startsWith('#'))
+      .map((line) => line.replaceAll('\\', '/'))
+    expect(listed.sort()).toEqual(addonFiles().filter((rel) => rel.endsWith('.lua')).sort())
   })
 
   it.skipIf(!lua)('builds a code the site reads (real Lua, stubbed game API)', async () => {
