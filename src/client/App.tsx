@@ -16,12 +16,14 @@ const RosterPage = lazy(() => import('./pages/RosterPage.tsx'))
 const CharacterPage = lazy(() => import('./pages/CharacterPage.tsx'))
 const AdminPage = lazy(() => import('./pages/AdminPage.tsx'))
 const LootPage = lazy(() => import('./pages/LootPage.tsx'))
+const AddonPage = lazy(() => import('./pages/AddonPage.tsx'))
 
 const NAV = [
   { href: '/', label: 'Raids', match: (p: string) => p === '/' || p.startsWith('/raids') },
   { href: '/historique', label: 'Historique', match: (p: string) => p.startsWith('/historique') },
   { href: '/butin', label: 'Butin', match: (p: string) => p.startsWith('/butin') },
   { href: '/roster', label: 'Roster', match: (p: string) => p.startsWith('/roster') || p.startsWith('/persos') },
+  { href: '/addon', label: 'Add-on', match: (p: string) => p.startsWith('/addon') },
 ]
 
 export default function App() {
@@ -62,6 +64,7 @@ export default function App() {
             <Route path="/butin" component={LootPage} />
             <Route path="/roster" component={RosterPage} />
             <Route path="/persos/:id" component={CharacterPage} />
+            <Route path="/addon" component={AddonPage} />
             <Route path="/reglages" component={AdminPage} />
             <Route>
               <EmptyState title="Page introuvable" action={<Link href="/" className="text-gold hover:underline">Retour aux raids</Link>}>

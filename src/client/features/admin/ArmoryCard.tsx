@@ -2,8 +2,9 @@
 
 import type { PublicConfig } from '../../../shared/types.ts'
 import { Badge, Card, clsx } from '../../components/ui.tsx'
+import { ADDON_URL } from '../addon/addon.ts'
 import { buttonLinkClass } from '../character/bits.tsx'
-import { ADDON_URL, AddonSteps } from '../character/GearImport.tsx'
+import { AddonSteps } from '../character/GearImport.tsx'
 
 type SourceKey = NonNullable<PublicConfig['armory']['source']> | 'off'
 
