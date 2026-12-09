@@ -148,7 +148,8 @@ Sur Discord, le bot suit les mêmes règles :
 - **Raider.IO** : utilisé sans clé Battle.net, à la demande seulement ; les données peuvent dater de quelques jours.
   Sa recherche de noms sert aussi à l'autocomplétion, avec ou sans clé (`RAIDERIO_FALLBACK=0` la coupe).
 - **Add-on** : `addon/ForeverRaids` (zippé dans `public/addon/ForeverRaids.zip` à chaque build). En jeu, `/fraid`
-  affiche un code à coller sur la fiche du perso. Les exports WoWSims sont aussi acceptés.
+  affiche un code à coller sur la fiche du perso. Les exports WoWSims sont aussi acceptés. La page Add-on du site
+  (`/addon`) donne le zip, sa version et l'installation pas à pas.
 
 ## Butin en raid (`/butin`)
 

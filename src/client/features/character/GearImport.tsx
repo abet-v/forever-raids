@@ -5,18 +5,10 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { deName } from '../../../shared/text.ts'
 import type { CharacterDetail } from '../../../shared/types.ts'
 import { api } from '../../api.ts'
-import { Button, ErrorBox, Field, Textarea, useToast } from '../../components/ui.tsx'
+import { Button, ErrorBox, Field, Kbd, Textarea, useToast } from '../../components/ui.tsx'
+import { ADDON_FOLDER, ADDON_URL } from '../addon/addon.ts'
 import { buttonLinkClass } from './bits.tsx'
 import { applyCharacterDetail } from './cache.ts'
-
-export const ADDON_URL = '/addon/ForeverRaids.zip'
-export const ADDON_FOLDER = 'World of Warcraft/_forever_/Interface/AddOns'
-
-function Kbd({ children }: { children: string }) {
-  return (
-    <kbd className="rounded border border-line-strong bg-surface-3 px-1.5 py-0.5 font-mono text-[0.8em] text-ink">{children}</kbd>
-  )
-}
 
 /** The four steps to export gear from the game; also shown on the settings page. */
 export function AddonSteps({ className, lastStep = 'Colle-le ici et valide.' }: { className?: string; lastStep?: ReactNode }) {

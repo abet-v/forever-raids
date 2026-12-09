@@ -44,6 +44,17 @@ const buttonVariants: Record<ButtonVariant, string> = {
   danger: 'bg-bad/15 text-bad border-bad/40 hover:bg-bad/25',
 }
 
+/** A button's classes, also for links that look like buttons. */
+export function buttonClass(variant: ButtonVariant = 'secondary', size: ButtonSize = 'md', className?: string) {
+  return clsx(
+    'inline-flex items-center justify-center gap-2 rounded-lg border transition-colors select-none',
+    'disabled:cursor-not-allowed disabled:opacity-50',
+    size === 'sm' ? 'h-8 px-3 text-sm' : 'h-10 px-4 text-[0.95rem]',
+    buttonVariants[variant],
+    className,
+  )
+}
+
 export function Button({
   variant = 'secondary',
   size = 'md',
@@ -60,18 +71,19 @@ export function Button({
       type={type}
       disabled={disabled || loading}
       aria-busy={loading || undefined}
-      className={clsx(
-        'inline-flex items-center justify-center gap-2 rounded-lg border transition-colors select-none',
-        'disabled:cursor-not-allowed disabled:opacity-50',
-        size === 'sm' ? 'h-8 px-3 text-sm' : 'h-10 px-4 text-[0.95rem]',
-        buttonVariants[variant],
-        className,
-      )}
+      className={buttonClass(variant, size, className)}
       {...rest}
     >
       {loading ? <Spinner className="size-4" /> : icon}
       {children}
     </button>
+  )
+}
+
+/** A key or a chat command to type in the game. */
+export function Kbd({ children }: { children: ReactNode }) {
+  return (
+    <kbd className="rounded border border-line-strong bg-surface-3 px-1.5 py-0.5 font-mono text-[0.8em] text-ink">{children}</kbd>
   )
 }
 
