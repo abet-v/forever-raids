@@ -629,6 +629,29 @@ scenario("opens a new session in another raid or after a long break", function()
   eq(#w.ns.Store.Sessions(), 3)
 end)
 
+scenario("treats a dungeon done in a raid group (UBRS) as the session's instance", function()
+  local w = H.World()
+  w:loot(18205)
+  local ony = w.ns.Store.Current()
+  -- Upper Blackrock Spire: a "party" instance of the Blackrock Spire map, for ten players.
+  w.instance = { name = "Pic Rochenoire", kind = "party", id = 229, size = 10 }
+  w:advance(1800)
+  w:loot(22222)
+  local ubrs = w.ns.Store.Current()
+  truthy(ubrs ~= ony, "Onyxia earlier tonight stays its own session")
+  eq(ubrs.zone.name, "Pic Rochenoire")
+  eq(ubrs.zone.instanceId, 229)
+  eq(ubrs.zone.size, 10)
+  truthy(w.ns.Store.Describe(ubrs):find("^Pic Rochenoire · "), "named after the dungeon, not \"hors raid\"")
+
+  -- In a five-player group the dungeon is not a raid: no instance recorded.
+  local party = H.World({ raid = false })
+  party.instance = { name = "Pic Rochenoire", kind = "party", id = 229, size = 10 }
+  local zone, inRaid = party.ns.Store.Zone()
+  eq(inRaid, false)
+  eq(zone.name, "")
+end)
+
 scenario("exports the session for the website", function()
   local w = H.World()
   assert(w.ns.SoftRes.Import(gargulExport(w, SOFTRES_JSON)))

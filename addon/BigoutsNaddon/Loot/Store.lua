@@ -74,10 +74,12 @@ function S.Current()
   return S.Find(S.db.current)
 end
 
---- The raid instance the player is in: { name, instanceId, size } and true, or a bare zone.
+--- The instance the player raids in: { name, instanceId, size } and true, or a bare zone. A
+--- dungeon counts when the group is a raid group: the client files Upper Blackrock Spire, done at
+--- ten, as a dungeon ("party") of the Blackrock Spire map.
 function S.Zone()
   local name, kind, _, _, maxPlayers, _, _, instanceId = GetInstanceInfo()
-  if kind == "raid" then
+  if kind == "raid" or (kind == "party" and IsInRaid and IsInRaid()) then
     return { name = U.Readable(name) or "", instanceId = U.Readable(instanceId), size = U.Readable(maxPlayers) }, true
   end
   return { name = "" }, false
