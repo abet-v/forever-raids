@@ -73,8 +73,19 @@ fly deploy --ha=false
 fly scale count 1 --yes                 # toujours une seule machine
 ```
 
-Ensuite : `fly deploy --ha=false`. Le déploiement remplace la machine (quelques secondes d'interruption ; les
-pages ouvertes se reconnectent seules).
+Ensuite, chaque commit sur `main` qui passe la CI part en ligne tout seul : le job `deploy` de
+`.github/workflows/ci.yml` lance `flyctl deploy --remote-only --ha=false`. Fusionner une pull request la met donc
+en prod. Le déploiement remplace la machine (quelques secondes d'interruption ; les pages ouvertes se reconnectent
+seules). `fly deploy --ha=false` depuis son poste marche toujours, pour un déploiement à la main.
+
+Le job utilise un token de déploiement fly limité à l'app, rangé dans le secret `FLY_API_TOKEN` de l'environnement
+GitHub `production`, que seule la branche `main` peut utiliser. Il expire au bout d'un an (le premier le
+9 décembre 2027) : le job échoue alors sur une erreur d'authentification. Pour le renouveler :
+
+```bash
+fly tokens create deploy -a forever-raids -n github-actions -x 8760h | tr -d '\n' \
+  | gh secret set FLY_API_TOKEN --env production --repo abet-v/forever-raids
+```
 
 ## Bot Discord
 
