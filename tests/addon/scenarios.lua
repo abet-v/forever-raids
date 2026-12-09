@@ -117,8 +117,15 @@ scenario("lists a boss corpse's items once when the master looter opens it", fun
   truthy(w:printedContaining("3 objets sur le corps"), "said in the chat frame")
   truthy(w.named.ForeverRaidsLootFrame and w.named.ForeverRaidsLootFrame:IsShown(), "window opened")
   w:closeLoot()
+  w.named.ForeverRaidsLootFrame:Hide()
   w:openLoot()
   eq(#w.ns.Awards.Pending(session), 3, "opened again: nothing new")
+  truthy(w.named.ForeverRaidsLootFrame:IsShown(), "the window shows up again: items still to hand out")
+  for _, entry in ipairs(w.ns.Awards.Pending(session)) do w.ns.Awards.RemovePending(entry.id) end
+  w:closeLoot()
+  w.named.ForeverRaidsLootFrame:Hide()
+  w:openLoot()
+  eq(w.named.ForeverRaidsLootFrame:IsShown(), false, "nothing left to hand out: the window stays closed")
 
   local epics = H.World({ lootMethod = 2, lootThreshold = 4 }) -- blue items go to the group's rolls
   epics:fire("ENCOUNTER_END", 1084, "Onyxia", 9, 40, 1)

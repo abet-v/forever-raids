@@ -141,7 +141,8 @@ Le même add-on aide le maître du butin à distribuer les objets, dans l'esprit
 (butin de maître activé) et aux officiers.
 
 - Quand le maître du butin ouvre le corps d'un boss en raid, les objets bleus et plus (réglable) arrivent dans la
-  liste « À distribuer » de la fenêtre `/butin`. Ceux qu'il ramasse dans ses sacs aussi.
+  liste « À distribuer », et la fenêtre `/butin` s'ouvre toute seule tant qu'il reste des objets à donner sur le
+  corps. Les objets qu'il ramasse dans ses sacs arrivent aussi dans la liste.
 - « Jet » sur un objet de la liste, ou Alt+clic sur l'objet (fenêtre de butin, sacs, chat), prépare un jet. L'add-on
   l'annonce en avertissement de raid (`/roll 100` pour Besoin, `/roll 99` pour Second, 20 s) avec un compte à
   rebours. Il lit les jets, écarte les relances, les mauvais dés et les joueurs hors du groupe, classe Besoin avant

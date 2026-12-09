@@ -162,8 +162,13 @@ function W.OnOpened(_, fromItem)
   end
   if added > 0 then
     U.Print(string.format("%s sur le corps, à distribuer (/butin). Alt+clic sur un objet pour préparer son jet.", U.Plural(added, "objet")))
-    if S.settings.autoOpen and ns.UI and ns.UI.ShowMaster then ns.UI.ShowMaster("pending") end
   end
+  -- The window shows up each time the corpse holds items still to hand out, not only the first.
+  local waiting = false
+  for _, entry in ipairs(session.items) do
+    if not waiting and entry.where == "corpse" and entry.state == "pending" and findSlot(entry) then waiting = true end
+  end
+  if waiting and S.settings.autoOpen and ns.UI and ns.UI.ShowMaster then ns.UI.ShowMaster("pending") end
   W.DeliverDecided(session)
 end
 

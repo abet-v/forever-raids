@@ -1028,7 +1028,7 @@ local function createSettings()
   checkbox("raidWarning", "Annoncer les jets en avertissement raid")
   checkbox("plusOnePriority", "Besoin : priorité à qui a eu le moins d'objets ce soir (+1)")
   checkbox("autoTrade", "Mettre les objets dus dans la fenêtre d'échange")
-  checkbox("autoOpen", "Ouvrir la fenêtre quand un objet à distribuer arrive")
+  checkbox("autoOpen", "Ouvrir la fenêtre au butin d'un boss (corps ouvert ou objet reçu)")
   checkbox("altClick", "Alt+clic sur un objet prépare son jet")
   checkbox("popup", "Fenêtre Besoin / Second / Passer quand un jet commence")
   return f
