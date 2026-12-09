@@ -104,6 +104,33 @@ const LIST: RaidInfo[] = [
     ],
     bosses: [{ key: 'onyxia', nameFr: 'Onyxia', nameEn: 'Onyxia', final: true }],
   },
+  // Upper Blackrock Spire, added 2026-12-09: a 10-player dungeon of map 229 (Blackrock Spire).
+  // Names from the client (GroupFinderActivity, and DungeonEncounter for the bosses whose kill the
+  // game reports: Emberseer, Rend, the Beast, Drakkisath, Valthalak), Wowhead for the others.
+  {
+    key: 'ubrs',
+    nameFr: 'Sommet du pic Rochenoire',
+    nameEn: 'Upper Blackrock Spire',
+    short: 'UBRS',
+    size: 10,
+    availability: 'open',
+    icon: 'achievement_boss_generaldrakkisath',
+    roleTargets: { tank: [1, 2], healer: [2, 3] },
+    notes: [
+      'Donjon à 10 du pic Rochenoire. L’add-on de butin demande un groupe de raid en « Maître du butin ».',
+      'Le jeu ne signale pas la mort de Solakar, Jed et Goraluk. Leur butin arrive sous le boss précédent ou sans boss, à corriger dans l’onglet Butin.',
+    ],
+    bosses: [
+      { key: 'emberseer', nameFr: 'Pyrogarde Prophète ardent', nameEn: 'Pyroguard Emberseer' },
+      { key: 'solakar', nameFr: 'Solakar Voluteflamme', nameEn: 'Solakar Flamewreath' },
+      { key: 'jed', nameFr: 'Jed Guette-runes', nameEn: 'Jed Runewatcher' },
+      { key: 'goraluk', nameFr: 'Goraluk Brisenclume', nameEn: 'Goraluk Anvilcrack' },
+      { key: 'rend', nameFr: 'Chef de guerre Rend Main-noire', nameEn: 'Warchief Rend Blackhand' },
+      { key: 'the-beast', nameFr: 'La Bête', nameEn: 'The Beast' },
+      { key: 'drakkisath', nameFr: 'Général Drakkisath', nameEn: 'General Drakkisath', final: true },
+      { key: 'valthalak', nameFr: 'Seigneur Valthalak', nameEn: 'Lord Valthalak' },
+    ],
+  },
   {
     key: 'mc',
     nameFr: 'Cœur du Magma',

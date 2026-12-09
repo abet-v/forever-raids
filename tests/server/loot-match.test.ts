@@ -114,6 +114,17 @@ describe('matchBoss', () => {
     expect(matchBoss('mc', 'Gar')).toBeNull()
   })
 
+  it('knows the Upper Blackrock Spire kills the game reports, under their names in the client', () => {
+    expect(matchBoss('ubrs', 'Pyrogarde Prophète ardent')?.key).toBe('emberseer')
+    expect(matchBoss('ubrs', 'Chef de guerre Rend Main-noire')?.key).toBe('rend')
+    expect(matchBoss('ubrs', 'La Bête')?.key).toBe('the-beast')
+    expect(matchBoss('ubrs', 'Général Drakkisath')?.key).toBe('drakkisath')
+    expect(matchBoss('ubrs', 'Seigneur Valthalak')?.key).toBe('valthalak')
+    expect(matchBoss('ubrs', 'Warchief Rend Blackhand')?.key).toBe('rend')
+    // Lower Blackrock Spire shares the map, not the list.
+    expect(matchBoss('ubrs', 'Seigneur Wyrmthalak')).toBeNull()
+  })
+
   it('finds nothing outside the instance', () => {
     expect(matchBoss('mc', 'Onyxia')).toBeNull()
     expect(matchBoss('other', 'Lucifron')).toBeNull()
@@ -128,6 +139,10 @@ describe('zoneMatches', () => {
     expect(zoneMatches('mc', 'Molten Core')).toBe(true)
     expect(zoneMatches('ony', "Repaire d'Onyxia")).toBe(true)
     expect(zoneMatches('mc', 'Repaire d’Onyxia')).toBe(false)
+    // The game names the whole map, upper and lower parts alike.
+    expect(zoneMatches('ubrs', 'Pic Rochenoire')).toBe(true)
+    expect(zoneMatches('ubrs', 'Blackrock Spire')).toBe(true)
+    expect(zoneMatches('ubrs', 'Profondeurs de Rochenoire')).toBe(false)
   })
 
   it('has nothing to say about a custom raid or an unknown zone', () => {
