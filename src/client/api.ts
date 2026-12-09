@@ -23,6 +23,15 @@ import type {
   SignupStatus,
   SpecKey,
 } from '../shared/types.ts'
+import type {
+  LootAward,
+  LootAwardWithRaid,
+  LootImportResult,
+  LootKind,
+  LootOverview,
+  LootPreview,
+  RaidLoot,
+} from '../shared/loot.ts'
 
 export class ApiError extends Error {
   readonly status: number
@@ -149,6 +158,40 @@ export interface UpsertSignupResult {
   created: boolean
 }
 
+export interface LootImportInput {
+  /** The code of /butin export (!FRL1!...). */
+  code: string
+  /** Notes "present" for the sign-ups the game saw, where nobody noted the presence yet. */
+  markAttendance: boolean
+  /** Adds the bosses killed in game to the raid's. */
+  markBosses: boolean
+}
+
+export interface LootAddInput {
+  /** Item id, Wowhead link or game item string. */
+  item: number | string
+  /** Winner from the roster, or `playerName` as typed. */
+  characterId?: number | null
+  playerName?: string | null
+  playerClass?: ClassKey | null
+  kind: LootKind
+  roll?: number | null
+  bossKey?: string | null
+  note?: string | null
+  traded?: boolean
+}
+
+export interface LootPatchInput {
+  characterId?: number | null
+  playerName?: string | null
+  playerClass?: ClassKey | null
+  kind?: LootKind
+  roll?: number | null
+  bossKey?: string | null
+  note?: string | null
+  traded?: boolean
+}
+
 // ---------------------------------------------------------------------------
 // raw endpoints
 
@@ -200,6 +243,18 @@ export const api = {
   /** Looks for the guild on the armory again, from the guild name in the settings. */
   checkArmoryGuild: () => request<Settings>('POST', '/armory/guild/check'),
 
+  raidLoot: (raidId: number) => request<RaidLoot>('GET', `/raids/${raidId}/loot`),
+  previewLoot: (raidId: number, code: string) => request<LootPreview>('POST', `/raids/${raidId}/loot/preview`, { code }),
+  importLoot: (raidId: number, input: LootImportInput) =>
+    request<LootImportResult>('POST', `/raids/${raidId}/loot/import`, input),
+  deleteLootImport: (raidId: number, sessionId: string) =>
+    request<RaidLoot>('DELETE', `/raids/${raidId}/loot/imports/${encodeURIComponent(sessionId)}`),
+  addLoot: (raidId: number, input: LootAddInput) => request<LootAward>('POST', `/raids/${raidId}/loot`, input),
+  updateLoot: (id: number, patch: LootPatchInput) => request<LootAward>('PATCH', `/loot/${id}`, patch),
+  deleteLoot: (id: number) => request<{ ok: true }>('DELETE', `/loot/${id}`),
+  characterLoot: (id: number) => request<LootAwardWithRaid[]>('GET', `/characters/${id}/loot`),
+  lootOverview: () => request<LootOverview>('GET', '/loot'),
+
   settings: () => request<Settings>('GET', '/settings'),
   updateSettings: (patch: Partial<Settings>) => request<Settings>('PUT', '/settings', patch),
   discordChannels: () => request<DiscordChannel[]>('GET', '/discord/channels'),
@@ -226,6 +281,10 @@ export const qk = {
   armorySearchAll: ['armory-search'] as const,
   armoryCharacter: (name: string, surname: string) => ['armory-character', name, surname] as const,
   armoryCharacterAll: ['armory-character'] as const,
+  lootAll: ['loot'] as const,
+  raidLoot: (raidId: number) => ['loot', 'raid', raidId] as const,
+  characterLoot: (id: number) => ['loot', 'character', id] as const,
+  lootOverview: ['loot', 'all'] as const,
 }
 
 export function useConfig() {
@@ -297,6 +356,23 @@ export function useDiscordChannels(enabled = true) {
 
 export function useDiscordRoles(enabled = true) {
   return useQuery({ queryKey: qk.roles, queryFn: api.discordRoles, enabled, staleTime: 60_000 })
+}
+
+export function useRaidLoot(raidId: number, enabled = true) {
+  return useQuery({ queryKey: qk.raidLoot(raidId), queryFn: () => api.raidLoot(raidId), enabled })
+}
+
+export function useCharacterLoot(id: number) {
+  return useQuery({ queryKey: qk.characterLoot(id), queryFn: () => api.characterLoot(id) })
+}
+
+export function useLootOverview() {
+  return useQuery({ queryKey: qk.lootOverview, queryFn: api.lootOverview })
+}
+
+/** Every loot read: a raid's tab, character pages and the /butin stats. */
+export function invalidateLoot(qc: QueryClient) {
+  void qc.invalidateQueries({ queryKey: qk.lootAll })
 }
 
 /** Invalidates what a raid change touches. */
@@ -388,6 +464,9 @@ export function listenLiveUpdates(qc: QueryClient): () => void {
           void qc.invalidateQueries({ queryKey: qk.charactersAll })
           // Character pages list their raids and sign-up statuses.
           void qc.invalidateQueries({ queryKey: ['character'] })
+          // Loot pages show raid titles, dates and attendance: fresh on their next visit, not
+          // refetched on every sign-up.
+          void qc.invalidateQueries({ queryKey: qk.lootAll, refetchType: 'none' })
           break
         case 'raid-deleted':
           // Refetching (404) lets an open raid page say the raid is gone; removing the query
@@ -395,6 +474,7 @@ export function listenLiveUpdates(qc: QueryClient): () => void {
           void qc.invalidateQueries({ queryKey: qk.raid(e.raidId) })
           void qc.invalidateQueries({ queryKey: qk.raidsAll })
           void qc.invalidateQueries({ queryKey: ['character'] })
+          invalidateLoot(qc)
           break
         case 'character':
           invalidateCharacter(qc, e.characterId)
@@ -403,6 +483,11 @@ export function listenLiveUpdates(qc: QueryClient): () => void {
           // asks again, without refetching an open one on every gear refresh.
           void qc.invalidateQueries({ queryKey: qk.armorySearchAll, refetchType: 'none' })
           void qc.invalidateQueries({ queryKey: qk.armoryCharacterAll, refetchType: 'none' })
+          // A winner unknown at import is linked once the character exists.
+          void qc.invalidateQueries({ queryKey: qk.lootAll, refetchType: 'none' })
+          break
+        case 'loot':
+          invalidateLoot(qc)
           break
         case 'settings':
           void qc.invalidateQueries({ queryKey: qk.config })

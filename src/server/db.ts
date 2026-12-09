@@ -167,6 +167,75 @@ export const MIGRATIONS: Migration[] = [
   CREATE INDEX raids_starts_at ON raids (starts_at);
   `,
   },
+  // 3: loot. One loot_imports row per evening imported from the in-game add-on (/butin export);
+  // its awards (keyed by the add-on's uid within the evening) and soft reserves go with it.
+  // Awards added by hand have no session.
+  {
+    sql: `
+  CREATE TABLE loot_imports (
+    id            INTEGER PRIMARY KEY AUTOINCREMENT,
+    raid_id       INTEGER NOT NULL REFERENCES raids (id) ON DELETE CASCADE,
+    session_id    TEXT NOT NULL UNIQUE,
+    addon_version TEXT,
+    zone_name     TEXT,
+    zone_size     INTEGER,
+    started_at    TEXT NOT NULL,
+    ended_at      TEXT,
+    exported_by   TEXT,
+    imported_at   TEXT NOT NULL,
+    imported_by   TEXT NOT NULL,
+    award_count   INTEGER NOT NULL DEFAULT 0,
+    reserve_count INTEGER NOT NULL DEFAULT 0,
+    player_count  INTEGER NOT NULL DEFAULT 0
+  );
+  CREATE INDEX loot_imports_raid ON loot_imports (raid_id);
+
+  CREATE TABLE loot_awards (
+    id           INTEGER PRIMARY KEY AUTOINCREMENT,
+    raid_id      INTEGER NOT NULL REFERENCES raids (id) ON DELETE CASCADE,
+    session_id   TEXT REFERENCES loot_imports (session_id) ON DELETE CASCADE,
+    uid          TEXT,
+    source       TEXT NOT NULL,
+    character_id INTEGER REFERENCES characters (id) ON DELETE SET NULL,
+    player_name  TEXT NOT NULL,
+    player_class TEXT,
+    item_id      INTEGER NOT NULL,
+    item_string  TEXT,
+    item_name    TEXT,
+    item_quality INTEGER,
+    item_level   INTEGER,
+    kind         TEXT NOT NULL,
+    roll         INTEGER,
+    boss_key     TEXT,
+    boss_name    TEXT,
+    awarded_at   TEXT NOT NULL,
+    awarded_by   TEXT,
+    traded       INTEGER NOT NULL DEFAULT 1,
+    note         TEXT,
+    edited       INTEGER NOT NULL DEFAULT 0,
+    hidden       INTEGER NOT NULL DEFAULT 0,
+    created_at   TEXT NOT NULL,
+    updated_at   TEXT NOT NULL
+  );
+  CREATE INDEX loot_awards_raid ON loot_awards (raid_id);
+  CREATE INDEX loot_awards_character ON loot_awards (character_id);
+  CREATE UNIQUE INDEX loot_awards_session_uid ON loot_awards (session_id, uid);
+
+  CREATE TABLE loot_reserves (
+    id           INTEGER PRIMARY KEY AUTOINCREMENT,
+    raid_id      INTEGER NOT NULL REFERENCES raids (id) ON DELETE CASCADE,
+    session_id   TEXT NOT NULL REFERENCES loot_imports (session_id) ON DELETE CASCADE,
+    character_id INTEGER REFERENCES characters (id) ON DELETE SET NULL,
+    player_name  TEXT NOT NULL,
+    player_class TEXT,
+    item_id      INTEGER NOT NULL,
+    plus         INTEGER NOT NULL DEFAULT 0,
+    note         TEXT
+  );
+  CREATE INDEX loot_reserves_raid ON loot_reserves (raid_id);
+  CREATE INDEX loot_reserves_session ON loot_reserves (session_id);
+  `,
+  },
 ]
 
 export type Db = DatabaseSync

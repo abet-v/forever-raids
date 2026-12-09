@@ -189,8 +189,8 @@ export function StatusBadge({ status, className }: { status: SignupStatus; class
   )
 }
 
-/** Item quality colours (0 poor … 5 legendary). */
-export const QUALITY_COLORS = ['#9d9d9d', '#ffffff', '#1eff00', '#0070dd', '#a335ee', '#ff8000'] as const
+/** Item quality colours (0 poor … 5 legendary, 6 artifact, 7 heirloom). */
+export const QUALITY_COLORS = ['#9d9d9d', '#ffffff', '#1eff00', '#0070dd', '#a335ee', '#ff8000', '#e6cc80', '#00ccff'] as const
 
 export function qualityColor(q: number | null | undefined): string {
   return q != null && q >= 0 && q < QUALITY_COLORS.length ? QUALITY_COLORS[q]! : '#ffffff'

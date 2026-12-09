@@ -10,7 +10,9 @@ Site d'organisation des raids de la guilde sur **WoW Forever** :
 - fiche de chaque personnage : stuff porté avec infobulles Wowhead, spé détectée, présence, historique ;
 - **historique** des raids passés : présence notée, boss tués, lien des logs, compte rendu ;
 - **bot Discord** : annonce des raids avec boutons d'inscription, choix du perso et de la spé, rappels avant le raid, événement Discord optionnel ;
-- **add-on en jeu** (`/fraid`) pour importer son stuff quand l'armurerie n'est pas disponible.
+- **add-on en jeu** (`/fraid`) pour importer son stuff quand l'armurerie n'est pas disponible ;
+- **butin** : en raid, l'add-on (`/butin`) annonce les jets, lit les réservations softres.it et attribue les objets.
+  Le site garde ensuite qui a gagné quoi (onglet **Butin** des raids, page `/butin` avec les stats).
 
 Les données de jeu (raids, boss, buffs, debuffs) sont celles de Forever au 29 novembre 2026 : premiers raids le
 9 décembre (Profondeurs des Saisons à 10, Sommet d'Hyjal à 20, Repaire d'Onyxia à 40). Elles sont dans
@@ -143,6 +145,70 @@ Sur Discord, le bot suit les mêmes règles :
   Sa recherche de noms sert aussi à l'autocomplétion, avec ou sans clé (`RAIDERIO_FALLBACK=0` la coupe).
 - **Add-on** : `addon/ForeverRaids` (zippé dans `public/addon/ForeverRaids.zip` à chaque build). En jeu, `/fraid`
   affiche un code à coller sur la fiche du perso. Les exports WoWSims sont aussi acceptés.
+
+## Butin en raid (`/butin`)
+
+Le même add-on aide le maître du butin à distribuer les objets, dans l'esprit de Gargul. Il sert au maître du butin
+(butin de maître activé) et aux officiers.
+
+- Quand le maître du butin ouvre le corps d'un boss en raid, les objets bleus et plus (réglable) arrivent dans la
+  liste « À distribuer », et la fenêtre `/butin` s'ouvre toute seule tant qu'il reste des objets à donner sur le
+  corps. Les objets qu'il ramasse dans ses sacs arrivent aussi dans la liste.
+- « Jet » sur un objet de la liste, ou Alt+clic sur l'objet (fenêtre de butin, sacs, chat), prépare un jet. L'add-on
+  l'annonce en avertissement de raid (`/roll 100` pour Besoin, `/roll 99` pour Second, 20 s) avec un compte à
+  rebours. Il lit les jets, écarte les relances, les mauvais dés et les joueurs hors du groupe, classe Besoin avant
+  Second et fait relancer les ex aequo entre eux.
+- Pour les réservations softres.it, `/butin sr` puis coller l'export « Gargul » du raid (le CSV marche aussi). Sur un
+  objet réservé, seuls les réservataires présents lancent les dés. S'il n'en reste qu'un, l'objet lui revient sans
+  jet. L'infobulle des objets dit qui les a réservés (SR) et signale les réservations hard (HR).
+- « Donner… » attribue un objet sans jet, à un joueur ou pour le désenchantement. Une attribution se reprend depuis
+  l'onglet « Attribués ».
+- Un objet encore sur le corps part directement chez son gagnant, comme avec le menu « Attribuer » du jeu. Si le
+  corps est fermé, il part à sa prochaine ouverture. Un objet donné avec le menu du jeu est noté aussi, avec le jet du
+  gagnant s'il y en a eu un.
+- Un objet dans les sacs du maître du butin se remet par échange. Quand le gagnant ouvre l'échange, l'add-on pose
+  ses objets dans la fenêtre, sans jamais valider l'échange à la place du maître du butin.
+- Les joueurs qui ont l'add-on voient une petite fenêtre Besoin / Second / Passer quand un officier ou le maître du
+  butin lance un jet. Sans l'add-on, `/roll` suffit.
+- En fin de soirée, `/butin export` donne le code à coller sur la page du raid (voir
+  [Butin sur le site](#butin-sur-le-site)).
+
+Pendant un combat de boss, le jeu bloque les messages de chat des add-ons. Les annonces attendent la fin du combat.
+
+Commandes : `/butin` (la fenêtre), `/butin sr`, `/butin jet <objet>`, `/butin donner <objet> <Prénom Nom>`,
+`/butin export`, `/butin config`, `/butin nouvelle`. Une séance couvre une soirée, et une nouvelle s'ouvre toute
+seule après 6 h sans butin ou dans un autre raid.
+
+Le module n'a pas encore servi en vrai raid, les retours de la première soirée sont bienvenus. Ses scénarios tournent
+hors du jeu dans un faux client (`tests/addon/`), avec `npm test` ou `lua5.1 tests/addon/scenarios.lua addon/ForeverRaids`.
+
+## Butin sur le site
+
+Le soir du raid, le maître du butin tape `/butin export` en jeu. Un officier copie le code affiché, qui commence par
+`!FRL1!`, et le colle dans l'onglet Butin du raid.
+
+- « Vérifier le code » montre l'import sans rien enregistrer. On y voit chaque objet avec son gagnant et son boss, les
+  inscrits vus en jeu et les boss tués. Le site prévient quand la soirée a eu lieu plus d'un jour avant ou après le
+  raid, dans une autre instance, avec des gagnants hors du roster, quand elle est déjà importée dans un autre raid,
+  quand la séance était encore ouverte en jeu ou quand des objets n'étaient pas encore échangés.
+- « Importer » enregistre tout d'un bloc. Deux cases, cochées par défaut, notent présents les inscrits vus en jeu et
+  ajoutent les boss tués au bilan. Une présence déjà notée ne change jamais.
+- Recoller le code de la même soirée la met à jour sans doublon. Les corrections des officiers restent, un objet retiré
+  par un officier ne revient pas et les objets ajoutés à la main ne bougent pas. Collée dans un autre raid, la soirée y
+  déménage.
+- Les officiers ajoutent un objet que l'add-on a manqué, par son numéro ou son lien Wowhead. Ils corrigent le gagnant,
+  le type d'attribution, le jet, le boss ou la note, et retirent un objet ou un import entier.
+
+Le site relie chaque gagnant à son perso par « Prénom Nom », avec une espace ou un tiret comme dans les liens du jeu.
+Un prénom seul suffit quand un seul perso le porte. Sinon les inscrits du raid, puis la classe, départagent. Un gagnant
+inconnu du roster garde son nom de jeu, et ses objets rejoignent sa fiche dès qu'elle existe.
+
+Les membres voient l'onglet Butin d'un raid dès qu'il a du butin, l'onglet Butin de chaque fiche et la page `/butin`.
+Cette page compte les objets de chaque joueur par type, ses raids présents et ses objets par raid. Elle se filtre par
+instance, par période et par types comptés, et sa recherche « Qui a eu… ? » trouve un objet ou un joueur.
+
+Le code est `!FRL1!` suivi du JSON de la soirée en base64url, sans `=` final. Le site accepte aussi le base64 standard
+et les retours à la ligne. Le décodeur est dans `src/server/loot/code.ts`, le format dans `src/shared/loot.ts`.
 
 ## Sauvegarde et restauration
 

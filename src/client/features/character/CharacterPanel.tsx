@@ -1,4 +1,4 @@
-// Character panel: identity header, then the Stuff, Infos and Raids tabs. Any CharacterName
+// Character panel: identity header, then the Stuff, Infos, Raids and Butin tabs. Any CharacterName
 // click opens it in the drawer (src/client/features/character/drawer.tsx); /persos/:id shows
 // it full page.
 
@@ -10,15 +10,16 @@ import { CharacterHeader } from './CharacterHeader.tsx'
 import { GearTab } from './GearTab.tsx'
 import { InfoTab } from './InfoTab.tsx'
 import { RaidsTab } from './RaidsTab.tsx'
+import { CharacterLootTab } from '../loot/CharacterLootTab.tsx'
 
-export const PANEL_TABS = ['gear', 'infos', 'raids'] as const
+export const PANEL_TABS = ['gear', 'infos', 'raids', 'butin'] as const
 export type PanelTab = (typeof PANEL_TABS)[number]
 
 export function isPanelTab(v: unknown): v is PanelTab {
   return typeof v === 'string' && (PANEL_TABS as readonly string[]).includes(v)
 }
 
-const TAB_LABELS: Record<PanelTab, string> = { gear: 'Stuff', infos: 'Infos', raids: 'Raids' }
+const TAB_LABELS: Record<PanelTab, string> = { gear: 'Stuff', infos: 'Infos', raids: 'Raids', butin: 'Butin' }
 
 export default function CharacterPanel({
   characterId,
@@ -70,6 +71,7 @@ export default function CharacterPanel({
     { key: 'gear', label: TAB_LABELS.gear },
     { key: 'infos', label: TAB_LABELS.infos },
     { key: 'raids', label: TAB_LABELS.raids, count: character.raids.length },
+    { key: 'butin', label: TAB_LABELS.butin },
   ]
 
   return (
@@ -90,6 +92,7 @@ export default function CharacterPanel({
           {tab === 'gear' && <GearTab character={character} armory={config?.armory ?? null} inlineErrors={inDrawer} />}
           {tab === 'infos' && <InfoTab character={character} officer={officer} inlineErrors={inDrawer} onDeleted={onClose} />}
           {tab === 'raids' && <RaidsTab character={character} onNavigate={inDrawer ? onClose : undefined} />}
+          {tab === 'butin' && <CharacterLootTab character={character} onNavigate={inDrawer ? onClose : undefined} />}
         </div>
       </div>
     </div>

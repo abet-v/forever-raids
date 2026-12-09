@@ -92,6 +92,12 @@ export const ACTION_LABELS: Record<string, string> = {
   'settings.update': 'a modifié les réglages',
   // "Vérifier sur l’armurerie" in Réglages found another guild (details: its name, or none).
   'settings.armory_guild': 'a vérifié la guilde sur l’armurerie',
+  // Loot: the add-on's code (/butin export) and officers' corrections. "de" elides before the raid.
+  'loot.import': 'a importé le butin de',
+  'loot.session_delete': 'a retiré un import du butin de',
+  'loot.add': 'a ajouté un objet au butin de',
+  'loot.update': 'a corrigé le butin de',
+  'loot.delete': 'a retiré un objet du butin de',
 }
 
 /** Officers usually act on someone else's sign-up. */
