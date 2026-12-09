@@ -1,0 +1,257 @@
+{
+  "name": "Esteban Delsol",
+  "race": "High Order Skyborne",
+  "class": "Mage",
+  "level": 60,
+  "gender": "female",
+  "faction": "alliance",
+  "region": "eu",
+  "realm": "Normal",
+  "last_crawled_at": "2026-11-18T16:40:56.047Z",
+  "profile_url": "https://forever.raiderio.com/characters/eu/normal/Esteban%20Delsol",
+  "talentLoadout": {
+    "spec": {
+      "id": 1482,
+      "slug": "mage",
+      "name": "Mage",
+      "pointAllocation": [
+        32,
+        10,
+        9
+      ]
+    }
+  },
+  "guild": {
+    "name": "Prisme",
+    "realm": "Normal"
+  },
+  "gear": {
+    "created_at": "2026-11-18T16:40:55.000Z",
+    "updated_at": "2026-11-18T16:40:55.000Z",
+    "source": "db",
+    "item_level_equipped": 53,
+    "item_level_total": 0,
+    "items": {
+      "head": {
+        "item_id": 14307,
+        "item_level": 59,
+        "item_quality": 2,
+        "icon": "inv_crown_02",
+        "name": "Bonecaster's Crown",
+        "enchant": null,
+        "is_legendary": false,
+        "gems": [],
+        "enchants": [],
+        "bonuses": [
+          12745
+        ]
+      },
+      "neck": {
+        "item_id": 20037,
+        "item_level": 52,
+        "item_quality": 3,
+        "icon": "inv_misc_gem_topaz_01",
+        "name": "Arcane Crystal Pendant",
+        "enchant": null,
+        "is_legendary": false,
+        "gems": [],
+        "enchants": [],
+        "bonuses": []
+      },
+      "shoulder": {
+        "item_id": 16689,
+        "item_level": 60,
+        "item_quality": 3,
+        "icon": "inv_shoulder_23",
+        "name": "Magister's Mantle",
+        "enchant": null,
+        "is_legendary": false,
+        "gems": [],
+        "enchants": [],
+        "bonuses": []
+      },
+      "back": {
+        "item_id": 18350,
+        "item_level": 61,
+        "item_quality": 3,
+        "icon": "inv_misc_cape_18",
+        "name": "Amplifying Cloak",
+        "enchant": null,
+        "is_legendary": false,
+        "gems": [],
+        "enchants": [],
+        "bonuses": []
+      },
+      "chest": {
+        "item_id": 15824,
+        "item_level": 59,
+        "item_quality": 2,
+        "icon": "inv_chest_cloth_07",
+        "name": "Astoria Robes",
+        "enchant": null,
+        "is_legendary": false,
+        "gems": [],
+        "enchants": [],
+        "bonuses": []
+      },
+      "waist": {
+        "item_id": 10771,
+        "item_level": 41,
+        "item_quality": 3,
+        "icon": "inv_belt_24",
+        "name": "Deathmage Sash",
+        "enchant": null,
+        "is_legendary": false,
+        "gems": [],
+        "enchants": [],
+        "bonuses": []
+      },
+      "shirt": {
+        "item_id": 271655,
+        "item_level": 1,
+        "item_quality": 1,
+        "icon": "inv_chest_armor_skybornec60_a_01",
+        "name": "Thendal Apprentice's Shirt",
+        "enchant": null,
+        "is_legendary": false,
+        "gems": [],
+        "enchants": [],
+        "bonuses": []
+      },
+      "wrist": {
+        "item_id": 14268,
+        "item_level": 46,
+        "item_quality": 2,
+        "icon": "inv_bracer_09",
+        "name": "Gaea's Cuffs",
+        "enchant": null,
+        "is_legendary": false,
+        "gems": [],
+        "enchants": [],
+        "bonuses": [
+          12756
+        ]
+      },
+      "hands": {
+        "item_id": 22256,
+        "item_level": 57,
+        "item_quality": 3,
+        "icon": "inv_gauntlets_17",
+        "name": "Mana Shaping Handwraps",
+        "enchant": null,
+        "is_legendary": false,
+        "gems": [],
+        "enchants": [],
+        "bonuses": []
+      },
+      "legs": {
+        "item_id": 270127,
+        "item_level": 57,
+        "item_quality": 2,
+        "icon": "inv_pants_10",
+        "name": "Incanter's Pantaloons",
+        "enchant": null,
+        "is_legendary": false,
+        "gems": [],
+        "enchants": [],
+        "bonuses": []
+      },
+      "feet": {
+        "item_id": 20641,
+        "item_level": 45,
+        "item_quality": 2,
+        "icon": "inv_boots_05",
+        "name": "Southsea Mojo Boots",
+        "enchant": null,
+        "is_legendary": false,
+        "gems": [],
+        "enchants": [],
+        "bonuses": []
+      },
+      "finger1": {
+        "item_id": 270081,
+        "item_level": 44,
+        "item_quality": 3,
+        "icon": "inv_jewelry_ring_01",
+        "name": "Purified Ring",
+        "enchant": null,
+        "is_legendary": false,
+        "gems": [],
+        "enchants": [],
+        "bonuses": []
+      },
+      "finger2": {
+        "item_id": 7553,
+        "item_level": 48,
+        "item_quality": 2,
+        "icon": "inv_jewelry_ring_11",
+        "name": "Band of the Unicorn",
+        "enchant": null,
+        "is_legendary": false,
+        "gems": [],
+        "enchants": [],
+        "bonuses": []
+      },
+      "trinket1": {
+        "item_id": 270276,
+        "item_level": 51,
+        "item_quality": 2,
+        "icon": "inv_misc_coin_08",
+        "name": "Cleansed Vilebranch Icon",
+        "enchant": null,
+        "is_legendary": false,
+        "gems": [],
+        "enchants": [],
+        "bonuses": []
+      },
+      "trinket2": {
+        "item_id": 276744,
+        "item_level": 55,
+        "item_quality": 3,
+        "icon": "inv_misc_bag_06",
+        "name": "Zarla's Snack Pouch",
+        "enchant": null,
+        "is_legendary": false,
+        "gems": [],
+        "enchants": [],
+        "bonuses": []
+      },
+      "mainhand": {
+        "item_id": 11784,
+        "item_level": 53,
+        "item_quality": 3,
+        "icon": "inv_sword_23",
+        "name": "Arbiter's Blade",
+        "enchant": null,
+        "is_legendary": false,
+        "gems": [],
+        "enchants": [],
+        "bonuses": []
+      },
+      "ranged": {
+        "item_id": 18338,
+        "item_level": 59,
+        "item_quality": 3,
+        "icon": "inv_wand_02",
+        "name": "Wand of Arcane Potency",
+        "enchant": null,
+        "is_legendary": false,
+        "gems": [],
+        "enchants": [],
+        "bonuses": []
+      },
+      "offhand": {
+        "item_id": 221344,
+        "item_level": 55,
+        "item_quality": 3,
+        "icon": "inv_misc_book_11",
+        "name": "Personal Spellbook",
+        "enchant": null,
+        "is_legendary": false,
+        "gems": [],
+        "enchants": [],
+        "bonuses": []
+      }
+    }
+  }
+}

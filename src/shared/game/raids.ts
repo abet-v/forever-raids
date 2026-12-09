@@ -1,0 +1,152 @@
+// Raids of WoW Forever (research of 2026-11-29: Blizzard raid overview, client DB2 build
+// 1.60.1.71139, Icy Veins). Sizes are fixed: no flex, no Heroic. The first tier opens on
+// 2026-12-09. Boss order follows the client's Legacy challenge, not a confirmed kill order:
+// Forever has no dungeon journal and Hyjal Summit's paths branch.
+
+export interface BossInfo {
+  key: string
+  nameFr: string
+  nameEn: string
+  /** Final boss of the instance, when known. */
+  final?: boolean
+}
+
+export interface RaidInfo {
+  key: string
+  nameFr: string
+  nameEn: string
+  /** Short label shown on badges. */
+  short: string
+  /** Player cap. Forever raids are 10, 20 or 40 players. */
+  size: number
+  /** open: in the game (possibly from opensAt). upcoming: announced, no date. custom: free-form event. */
+  availability: 'open' | 'upcoming' | 'custom'
+  /** ISO date the raid opens, when it is in the future. */
+  opensAt?: string
+  bosses: BossInfo[]
+  /** Wowhead icon name used as the raid's picture. */
+  icon: string
+  /** Rough composition guideline (min, max) for the role counters. */
+  roleTargets?: { tank: [number, number]; healer: [number, number] }
+  /** Short French notes shown on the raid page. */
+  notes?: string[]
+}
+
+const LIST: RaidInfo[] = [
+  {
+    key: 'bd',
+    nameFr: 'Profondeurs des Saisons',
+    nameEn: 'The Barrow Deeps',
+    short: 'Profondeurs',
+    size: 10,
+    availability: 'open',
+    opensAt: '2026-12-09',
+    icon: 'inv_misc_root_01',
+    roleTargets: { tank: [2, 2], healer: [2, 3] },
+    notes: [
+      'Nouveau raid à 10 sous le mont Hyjal (entrées par Hyjal, Berceau-de-l’Hiver et le Repaire des Noiregueules).',
+      'Ordre des boss non confirmé avant l’ouverture.',
+    ],
+    bosses: [
+      { key: 'chillhowl', nameFr: 'Froidhurle', nameEn: 'Chillhowl' },
+      { key: 'elder-tangleclaw', nameFr: 'Ancien Griffe-nouée', nameEn: 'Elder Tangleclaw' },
+      { key: 'khalith', nameFr: 'Khalith la Tisseffroi', nameEn: 'Khalith the Dreadspinner' },
+      { key: 'well-of-sorrow', nameFr: 'Puits du chagrin', nameEn: 'Well of Sorrow' },
+      { key: 'amethrax', nameFr: 'Améthrax', nameEn: 'Amethrax' },
+      { key: 'dellynar-songwood', nameFr: 'Del’lynar Chantebois', nameEn: "Del'lynar Songwood" },
+      { key: 'ravus-and-darlissa', nameFr: 'Ravus et Darlissa', nameEn: 'Ravus and Darlissa' },
+      { key: 'sonya-darkhallow', nameFr: 'Sonya Sanctombre', nameEn: 'Sonya Darkhallow', final: true },
+    ],
+  },
+  {
+    key: 'hs',
+    nameFr: 'Sommet d’Hyjal',
+    nameEn: 'Hyjal Summit',
+    short: 'Hyjal',
+    size: 20,
+    availability: 'open',
+    opensAt: '2026-12-09',
+    icon: 'spell_nature_natureguardian',
+    roleTargets: { tank: [2, 3], healer: [4, 6] },
+    notes: [
+      'Nouveau raid à 20 : un gardien ancien à l’entrée, puis plusieurs chemins au choix avant les derniers combats.',
+      'Ordre des boss non confirmé avant l’ouverture.',
+    ],
+    bosses: [
+      { key: 'bandalar', nameFr: 'Bandalar', nameEn: 'Bandalar' },
+      { key: 'ancient-of-decay', nameFr: 'Ancien de la putréfaction', nameEn: 'Ancient of Decay' },
+      { key: 'time-lost-battalion', nameFr: 'Bataillon perdu dans le temps', nameEn: 'Time-Lost Battalion' },
+      { key: 'sylvestris-dusksong', nameFr: 'Sylvestris Chandelaube', nameEn: 'Sylvestris Dusksong' },
+      { key: 'old-gloomlurker', nameFr: 'Vieux Sombrerôdeur', nameEn: 'Old Gloomlurker' },
+      { key: 'gharalis', nameFr: 'Gharalis l’Abyssal', nameEn: 'Gharalis the Abyssal' },
+      { key: 'kathris', nameFr: 'Kathris la Hantée', nameEn: 'Kathris the Haunted' },
+      { key: 'anara-chillwind', nameFr: 'Anara Noroît', nameEn: 'Anara Chillwind' },
+      { key: 'elder-minderel', nameFr: 'Ancien Minderel', nameEn: 'Elder Minderel' },
+      { key: 'tracker-stillwind', nameFr: 'Pisteur Mortebrise', nameEn: 'Tracker Stillwind' },
+      { key: 'council-of-thorns', nameFr: 'Conseil des Épines', nameEn: 'Council of Thorns' },
+      { key: 'nythus', nameFr: 'Nythus le Ligerêve', nameEn: 'Nythus the Dreambound' },
+      { key: 'the-wild-king', nameFr: 'Le roi sauvage', nameEn: 'The Wild King', final: true },
+    ],
+  },
+  {
+    key: 'ony',
+    nameFr: 'Repaire d’Onyxia',
+    nameEn: "Onyxia's Lair",
+    short: 'Onyxia',
+    size: 40,
+    availability: 'open',
+    opensAt: '2026-12-09',
+    icon: 'inv_misc_head_dragon_01',
+    roleTargets: { tank: [2, 4], healer: [8, 12] },
+    notes: [
+      'Chaque joueur doit avoir l’Amulette de Feu-draconique dans ses sacs.',
+      'Combat en trois phases : prévoir de la résistance au Feu.',
+    ],
+    bosses: [{ key: 'onyxia', nameFr: 'Onyxia', nameEn: 'Onyxia', final: true }],
+  },
+  {
+    key: 'mc',
+    nameFr: 'Cœur du Magma',
+    nameEn: 'Molten Core',
+    short: 'MC',
+    size: 40,
+    availability: 'upcoming',
+    icon: 'spell_fire_incinerate',
+    roleTargets: { tank: [3, 5], healer: [10, 13] },
+    notes: ['Annoncé en version remaniée, sans date ni taille confirmées. Liste de boss de Classic, à revoir à la sortie.'],
+    bosses: [
+      { key: 'lucifron', nameFr: 'Lucifron', nameEn: 'Lucifron' },
+      { key: 'magmadar', nameFr: 'Magmadar', nameEn: 'Magmadar' },
+      { key: 'gehennas', nameFr: 'Gehennas', nameEn: 'Gehennas' },
+      { key: 'garr', nameFr: 'Garr', nameEn: 'Garr' },
+      { key: 'shazzrah', nameFr: 'Shazzrah', nameEn: 'Shazzrah' },
+      { key: 'baron-geddon', nameFr: 'Baron Geddon', nameEn: 'Baron Geddon' },
+      { key: 'sulfuron', nameFr: 'Messager de Sulfuron', nameEn: 'Sulfuron Harbinger' },
+      { key: 'golemagg', nameFr: 'Golemagg l’Incinérateur', nameEn: 'Golemagg the Incinerator' },
+      { key: 'majordomo', nameFr: 'Chambellan Executus', nameEn: 'Majordomo Executus' },
+      { key: 'ragnaros', nameFr: 'Ragnaros', nameEn: 'Ragnaros', final: true },
+    ],
+  },
+  {
+    key: 'other',
+    nameFr: 'Autre sortie',
+    nameEn: 'Other',
+    short: 'Autre',
+    size: 40,
+    availability: 'custom',
+    icon: 'inv_misc_questionmark',
+    bosses: [],
+  },
+]
+
+export const RAIDS: Record<string, RaidInfo> = Object.fromEntries(LIST.map((r) => [r.key, r]))
+export const RAID_LIST: readonly RaidInfo[] = LIST
+
+export function isRaidKey(v: unknown): v is string {
+  return typeof v === 'string' && Object.hasOwn(RAIDS, v)
+}
+
+/** Number of 5-player groups for a raid size (10 → 2, 20 → 4, 40 → 8). */
+export function groupCount(size: number): number {
+  return Math.max(1, Math.min(8, Math.ceil(size / 5)))
+}

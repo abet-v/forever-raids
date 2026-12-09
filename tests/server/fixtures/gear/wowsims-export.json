@@ -1,0 +1,35 @@
+{
+  "class": "mage",
+  "flavor": "forever",
+  "gear": {
+    "items": [
+      { "id": 18727 },
+      { "id": 22403 },
+      { "enchant": 2605, "id": 22412 },
+      { "id": 9898, "random_suffix": -12 },
+      { "enchant": 1891, "id": 14152 },
+      null,
+      { "enchant": 8485, "id": 226930 },
+      { "id": 272393 },
+      { "enchant": 8485, "id": 12965 },
+      { "id": 22231 },
+      { "id": 272406 },
+      { "id": 22339 },
+      { "id": 11122 },
+      { "id": 22268 },
+      { "enchant": 8217, "id": 22383 },
+      { "id": 221344 },
+      { "id": 18338 }
+    ]
+  },
+  "id": "Player-1-00000001",
+  "level": 60,
+  "name": "Esteban",
+  "professions": [{ "level": 300, "name": "Tailoring" }, { "level": 290, "name": "Enchanting" }],
+  "race": "HighOrderSkyborne",
+  "realm": "",
+  "spec": "arcane",
+  "talents": "235050031003015022-5055001-3",
+  "unit": "player",
+  "version": "3.2.20"
+}

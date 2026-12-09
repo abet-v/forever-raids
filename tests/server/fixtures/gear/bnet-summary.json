@@ -1,0 +1,17 @@
+{
+  "_links": { "self": { "href": "https://eu.api.blizzard.com/profile/wow/character/esteban-delsol?namespace=profile-forever-eu" } },
+  "id": 2980847,
+  "name": "Esteban",
+  "surname": "Delsol",
+  "gender": { "type": "FEMALE", "name": "Femme" },
+  "faction": { "type": "ALLIANCE", "name": "Alliance" },
+  "race": { "id": 95, "name": "Éolide de l’Ordre suprême" },
+  "character_class": { "id": 8, "name": "Mage" },
+  "ruleset": { "id": 2, "name": "Normal" },
+  "guild": { "name": "Prisme", "id": 1234, "slug": "prisme", "faction": { "type": "ALLIANCE", "name": "Alliance" } },
+  "level": 60,
+  "experience": 0,
+  "achievement_points": 0,
+  "last_login_timestamp": 1795907303000,
+  "is_remix": false
+}

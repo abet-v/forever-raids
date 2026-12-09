@@ -1,0 +1,7 @@
+## Interface: 16001
+## Title: Forever Raids
+## Notes: /fraid : le code de ton perso (stuff, talents) à coller sur le site de raids de la guilde.
+## Version: 1.0.0
+## IconTexture: Interface\Icons\INV_Misc_Note_01
+
+ForeverRaids.lua

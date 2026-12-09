@@ -1,0 +1,11 @@
+.git
+node_modules
+dist
+data
+*.db
+*.db-wal
+*.db-shm
+.env.local
+.env
+tests
+README.md

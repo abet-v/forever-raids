@@ -1,0 +1,103 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/inter';
+@import '@fontsource-variable/cinzel';
+
+/*
+  Design tokens. Dark, warm stone surfaces with a gold accent, in the spirit of the game's UI
+  without imitating it. Class and item-quality colours are the game's conventions.
+  Utilities: bg-surface, text-ink-muted, border-line, text-gold, font-display, text-cls-mage...
+*/
+@theme {
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: 'Cinzel Variable', ui-serif, Georgia, serif;
+
+  --color-bg: #0e0c0a;
+  --color-surface: #16130f;
+  --color-surface-2: #1d1914;
+  --color-surface-3: #27221a;
+  --color-line: #342c21;
+  --color-line-strong: #4f4331;
+  --color-ink: #ece3cf;
+  --color-ink-muted: #a89a80;
+  --color-ink-faint: #8f8268;
+
+  --color-gold: #dcae50;
+  --color-gold-strong: #f1c96b;
+  --color-gold-ink: #1b1407;
+
+  --color-ok: #6cc777;
+  --color-warn: #e3ad42;
+  --color-bad: #e0645a;
+  --color-info: #67aee6;
+  --color-bench: #a99ad8;
+
+  --color-q0: #9d9d9d;
+  --color-q1: #ffffff;
+  --color-q2: #1eff00;
+  --color-q3: #0070dd;
+  --color-q4: #a335ee;
+  --color-q5: #ff8000;
+
+  --color-cls-warrior: #c69b6d;
+  --color-cls-paladin: #f48cba;
+  --color-cls-hunter: #aad372;
+  --color-cls-rogue: #fff468;
+  --color-cls-priest: #ffffff;
+  --color-cls-shaman: #2a8ff0;
+  --color-cls-mage: #3fc7eb;
+  --color-cls-warlock: #8788ee;
+  --color-cls-druid: #ff7c0a;
+
+  --radius-card: 0.75rem;
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    @apply bg-bg font-sans text-ink antialiased;
+    min-height: 100dvh;
+    background-image:
+      radial-gradient(1200px 500px at 50% -200px, rgb(220 174 80 / 0.07), transparent 70%),
+      linear-gradient(to bottom, #0e0c0a, #0b0a08);
+    background-attachment: fixed;
+  }
+  ::selection {
+    background: rgb(220 174 80 / 0.35);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-gold);
+    outline-offset: 2px;
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+  input,
+  select,
+  textarea,
+  button {
+    font: inherit;
+  }
+  dialog::backdrop {
+    background: rgb(5 4 3 / 0.72);
+    backdrop-filter: blur(2px);
+  }
+  /* Wowhead tooltips sit above our dialogs. */
+  .wowhead-tooltip {
+    z-index: 100000 !important;
+  }
+}
+
+@layer utilities {
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+  .scrollbar-thin {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-line-strong) transparent;
+  }
+}

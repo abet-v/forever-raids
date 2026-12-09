@@ -1,0 +1,39 @@
+{
+  "_links": { "self": { "href": "https://eu.api.blizzard.com/profile/wow/character/esteban-delsol/specializations?namespace=profile-forever-eu" } },
+  "specialization_groups": [
+    {
+      "is_active": false,
+      "specializations": [
+        { "specialization_name": "Arcanes", "spent_points": 0 },
+        { "specialization_name": "Feu", "spent_points": 31, "talents": [{ "talent": { "id": 135326, "name": "Incinération" }, "talent_rank": 5 }] },
+        { "specialization_name": "Givre", "spent_points": 20 }
+      ]
+    },
+    {
+      "is_active": true,
+      "specializations": [
+        {
+          "specialization_name": "Feu",
+          "spent_points": 16,
+          "talents": [
+            { "talent": { "id": 135326, "name": "Incinération" }, "spell_tooltip": { "spell": { "id": 18459, "name": "Incinération" } }, "talent_rank": 5 },
+            { "talent": { "id": 135325, "name": "Empressement" }, "talent_rank": 5 }
+          ]
+        },
+        {
+          "specialization_name": "Arcane",
+          "spent_points": 32,
+          "talents": [
+            { "talent": { "id": 135342, "name": "Subtilité des arcanes" }, "talent_rank": 2 },
+            { "talent": { "id": 135343, "name": "Canalisation améliorée" }, "talent_rank": 3 }
+          ]
+        },
+        {
+          "specialization_name": "Givre",
+          "spent_points": 3,
+          "talents": [{ "talent": { "id": 135308, "name": "Précision" }, "talent_rank": 3 }]
+        }
+      ]
+    }
+  ]
+}

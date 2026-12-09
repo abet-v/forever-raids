@@ -1,0 +1,10 @@
+node_modules/
+dist/
+data/
+*.db
+*.db-wal
+*.db-shm
+.env.local
+.env
+# Built by scripts/build-addon.ts (npm run build, npm run dev)
+public/addon/*.zip

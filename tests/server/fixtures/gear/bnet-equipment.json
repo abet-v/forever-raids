@@ -1,0 +1,417 @@
+{
+  "_links": {
+    "self": {
+      "href": "https://eu.api.blizzard.com/profile/wow/character/esteban-delsol/equipment?namespace=profile-forever-eu"
+    }
+  },
+  "character": {
+    "name": "Esteban",
+    "id": 2980847
+  },
+  "equipped_items": [
+    {
+      "item": {
+        "id": 18727
+      },
+      "slot": {
+        "type": "HEAD",
+        "name": "Tête"
+      },
+      "quality": {
+        "type": "RARE",
+        "name": "Rare"
+      },
+      "name": "Chapeau de feutre cramoisi",
+      "inventory_type": {
+        "type": "HEAD",
+        "name": "Tête"
+      }
+    },
+    {
+      "item": {
+        "id": 22403
+      },
+      "slot": {
+        "type": "NECK",
+        "name": "Cou"
+      },
+      "quality": {
+        "type": "RARE",
+        "name": "Rare"
+      },
+      "name": "Collier de coquillages nacrés",
+      "inventory_type": {
+        "type": "NECK",
+        "name": "Cou"
+      }
+    },
+    {
+      "item": {
+        "id": 22412
+      },
+      "slot": {
+        "type": "SHOULDER",
+        "name": "Epaules"
+      },
+      "quality": {
+        "type": "RARE",
+        "name": "Rare"
+      },
+      "name": "Mantelet de Thuzadin",
+      "inventory_type": {
+        "type": "SHOULDER",
+        "name": "Epaule"
+      }
+    },
+    {
+      "item": {
+        "id": 9898
+      },
+      "slot": {
+        "type": "BACK",
+        "name": "Dos"
+      },
+      "quality": {
+        "type": "UNCOMMON",
+        "name": "Inhabituel"
+      },
+      "name": "Cape jazeran de la bête",
+      "inventory_type": {
+        "type": "CLOAK",
+        "name": "Dos"
+      },
+      "bonus_list": [
+        12752
+      ]
+    },
+    {
+      "item": {
+        "id": 14152
+      },
+      "slot": {
+        "type": "CHEST",
+        "name": "Torse"
+      },
+      "quality": {
+        "type": "EPIC",
+        "name": "Epique"
+      },
+      "name": "Robe de l'archimage",
+      "inventory_type": {
+        "type": "ROBE",
+        "name": "Torse"
+      }
+    },
+    {
+      "item": {
+        "id": 271655
+      },
+      "slot": {
+        "type": "SHIRT",
+        "name": "Chemise"
+      },
+      "quality": {
+        "type": "COMMON",
+        "name": "Commun"
+      },
+      "name": "Chemise d’apprenti de Thendal",
+      "inventory_type": {
+        "type": "BODY",
+        "name": "Chemise"
+      }
+    },
+    {
+      "item": {
+        "id": 275042
+      },
+      "slot": {
+        "type": "TABARD",
+        "name": "Tabard"
+      },
+      "quality": {
+        "type": "COMMON",
+        "name": "Commun"
+      },
+      "name": "Tabard du donjon de Fort-Lointain",
+      "inventory_type": {
+        "type": "TABARD",
+        "name": "Tabard"
+      }
+    },
+    {
+      "item": {
+        "id": 11962
+      },
+      "slot": {
+        "type": "WRIST",
+        "name": "Poignets"
+      },
+      "quality": {
+        "type": "RARE",
+        "name": "Rare"
+      },
+      "name": "Bracelets de prisonnier",
+      "inventory_type": {
+        "type": "WRIST",
+        "name": "Poignets"
+      }
+    },
+    {
+      "item": {
+        "id": 226930
+      },
+      "slot": {
+        "type": "HANDS",
+        "name": "Mains"
+      },
+      "quality": {
+        "type": "EPIC",
+        "name": "Epique"
+      },
+      "name": "Gantelets du sorcier",
+      "inventory_type": {
+        "type": "HAND",
+        "name": "Mains"
+      },
+      "enchantments": [
+        {
+          "display_string": "Enchanté : Puissance des sorts +24 et Armure +4",
+          "enchantment_id": 8485,
+          "enchantment_slot": {
+            "id": 0,
+            "type": "PERMANENT"
+          }
+        }
+      ]
+    },
+    {
+      "item": {
+        "id": 272393
+      },
+      "slot": {
+        "type": "WAIST",
+        "name": "Taille"
+      },
+      "quality": {
+        "type": "EPIC",
+        "name": "Epique"
+      },
+      "name": "Corde de magicien",
+      "inventory_type": {
+        "type": "WAIST",
+        "name": "Taille"
+      }
+    },
+    {
+      "item": {
+        "id": 12965
+      },
+      "slot": {
+        "type": "LEGS",
+        "name": "Jambes"
+      },
+      "quality": {
+        "type": "RARE",
+        "name": "Rare"
+      },
+      "name": "Jambières des voiles spirituels",
+      "inventory_type": {
+        "type": "LEGS",
+        "name": "Jambes"
+      },
+      "enchantments": [
+        {
+          "display_string": "Enchanté : Puissance des sorts +24 et Armure +4",
+          "enchantment_id": 8485,
+          "enchantment_slot": {
+            "id": 0,
+            "type": "PERMANENT"
+          }
+        }
+      ]
+    },
+    {
+      "item": {
+        "id": 22231
+      },
+      "slot": {
+        "type": "FEET",
+        "name": "Pieds"
+      },
+      "quality": {
+        "type": "RARE",
+        "name": "Rare"
+      },
+      "name": "Bottes de précision de Kayser",
+      "inventory_type": {
+        "type": "FEET",
+        "name": "Pieds"
+      }
+    },
+    {
+      "item": {
+        "id": 272406
+      },
+      "slot": {
+        "type": "FINGER_1",
+        "name": "1er anneau"
+      },
+      "quality": {
+        "type": "RARE",
+        "name": "Rare"
+      },
+      "name": "Anneau de canaliste",
+      "inventory_type": {
+        "type": "FINGER",
+        "name": "Doigt"
+      }
+    },
+    {
+      "item": {
+        "id": 22339
+      },
+      "slot": {
+        "type": "FINGER_2",
+        "name": "2e anneau"
+      },
+      "quality": {
+        "type": "RARE",
+        "name": "Rare"
+      },
+      "name": "Anneau runique de sorcellerie",
+      "inventory_type": {
+        "type": "FINGER",
+        "name": "Doigt"
+      }
+    },
+    {
+      "item": {
+        "id": 11122
+      },
+      "slot": {
+        "type": "TRINKET_1",
+        "name": "1er bijou"
+      },
+      "quality": {
+        "type": "UNCOMMON",
+        "name": "Inhabituel"
+      },
+      "name": "Carotte et bâton",
+      "inventory_type": {
+        "type": "TRINKET",
+        "name": "Bijou"
+      }
+    },
+    {
+      "item": {
+        "id": 22268
+      },
+      "slot": {
+        "type": "TRINKET_2",
+        "name": "2e bijou"
+      },
+      "quality": {
+        "type": "RARE",
+        "name": "Rare"
+      },
+      "name": "Emblème draconique imprégné",
+      "inventory_type": {
+        "type": "TRINKET",
+        "name": "Bijou"
+      }
+    },
+    {
+      "item": {
+        "id": 22383
+      },
+      "slot": {
+        "type": "MAIN_HAND",
+        "name": "Main droite"
+      },
+      "quality": {
+        "type": "EPIC",
+        "name": "Epique"
+      },
+      "name": "Lame feuille-de-saule",
+      "inventory_type": {
+        "type": "WEAPONMAINHAND",
+        "name": "Main droite"
+      },
+      "enchantments": [
+        {
+          "display_string": "Enchanté : Révélation",
+          "enchantment_id": 8217,
+          "enchantment_slot": {
+            "id": 0,
+            "type": "PERMANENT"
+          }
+        },
+        {
+          "display_string": "Huile de sorcier",
+          "enchantment_id": 2627,
+          "enchantment_slot": {
+            "id": 1,
+            "type": "TEMPORARY"
+          }
+        }
+      ],
+      "level": {
+        "value": 64
+      }
+    },
+    {
+      "item": {
+        "id": 221344
+      },
+      "slot": {
+        "type": "OFF_HAND",
+        "name": "Main gauche"
+      },
+      "quality": {
+        "type": "RARE",
+        "name": "Rare"
+      },
+      "name": "Grimoire personnel",
+      "inventory_type": {
+        "type": "HOLDABLE",
+        "name": "Tenu(e) en main gauche"
+      }
+    },
+    {
+      "item": {
+        "id": 18338
+      },
+      "slot": {
+        "type": "RANGED",
+        "name": "À distance"
+      },
+      "quality": {
+        "type": "RARE",
+        "name": "Rare"
+      },
+      "name": "Baguette de puissance arcanique",
+      "inventory_type": {
+        "type": "RANGEDRIGHT",
+        "name": "À distance"
+      }
+    },
+    {
+      "item": {
+        "id": 19316
+      },
+      "slot": {
+        "type": "AMMO",
+        "name": "Munitions"
+      },
+      "quality": {
+        "type": "COMMON",
+        "name": "Commun"
+      },
+      "name": "Flèche de glace",
+      "inventory_type": {
+        "type": "AMMO",
+        "name": "Projectile"
+      }
+    }
+  ]
+}

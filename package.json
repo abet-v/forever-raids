@@ -1,0 +1,54 @@
+{
+  "name": "forever-raids",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Organisation des raids de la guilde sur WoW Forever : inscriptions, compo, buffs/debuffs, stuff, historique, bot Discord.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/abet-v/forever-raids.git"
+  },
+  "engines": {
+    "node": ">=26"
+  },
+  "scripts": {
+    "predev": "node scripts/build-addon.ts",
+    "dev": "concurrently -k -n server,client -c blue,magenta \"npm:dev:server\" \"npm:dev:client\"",
+    "dev:server": "node --watch --env-file-if-exists=.env.local src/server/index.ts",
+    "dev:client": "vite",
+    "build": "node scripts/build-addon.ts && vite build",
+    "build:addon": "node scripts/build-addon.ts",
+    "start": "node src/server/index.ts",
+    "typecheck": "tsc -p tsconfig.server.json && tsc -p tsconfig.client.json",
+    "test": "vitest run",
+    "check": "npm run typecheck && npm test && npm run build"
+  },
+  "dependencies": {
+    "@hono/node-server": "^2.1.11",
+    "discord.js": "^14.28.1",
+    "hono": "^4.13.23",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@dnd-kit/core": "^6.3.1",
+    "@fontsource-variable/cinzel": "^5.3.0",
+    "@fontsource-variable/inter": "^5.3.0",
+    "@tailwindcss/vite": "^4.3.5",
+    "@tanstack/react-query": "^5.108.4",
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.0",
+    "clsx": "^2.1.1",
+    "concurrently": "^10.0.7",
+    "fflate": "^0.8.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.0",
+    "vitest": "^5.1.2",
+    "wouter": "^3.13.0"
+  }
+}
