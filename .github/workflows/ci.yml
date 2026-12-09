@@ -21,6 +21,13 @@ jobs:
         run: sudo apt-get update -q && sudo apt-get install -y -q lua5.1
       - run: npm ci --no-audit --no-fund
       - run: npm run check
+      # The add-on as players install it, on the run's page: a pull request can be tried in game
+      # before it is merged.
+      - uses: actions/upload-artifact@v7
+        with:
+          path: public/addon/ForeverRaids.zip
+          archive: false
+          retention-days: 30
 
   # Every push to main that passes the checks goes live on fly.io (one machine, see fly.toml).
   # FLY_API_TOKEN is a fly deploy token for this app only, kept in the "production"
@@ -43,3 +50,32 @@ jobs:
         run: flyctl deploy --remote-only --ha=false
         env:
           FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+
+  # A new add-on version on main (## Version of its .toc) becomes a GitHub release with the zip.
+  addon-release:
+    needs: check
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 26
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: Release de l'add-on si sa version est nouvelle
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(sed -n 's/^## Version: *//p' addon/ForeverRaids/ForeverRaids.toc | tr -d '\r')
+          tag="addon-v$version"
+          if gh release view "$tag" > /dev/null 2>&1; then
+            echo "$tag existe déjà, rien à publier"
+            exit 0
+          fi
+          node scripts/build-addon.ts
+          gh release create "$tag" public/addon/ForeverRaids.zip --target "$GITHUB_SHA" \
+            --title "Add-on Forever Raids $version" \
+            --notes "À dézipper dans le dossier Interface/AddOns du jeu (_forever_). Le même zip est sur https://forever-raids.fly.dev/addon/ForeverRaids.zip."

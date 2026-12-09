@@ -77,7 +77,7 @@ fly scale count 1 --yes                 # toujours une seule machine
 
 Ensuite, chaque commit sur `main` qui passe la CI part en ligne tout seul : le job `deploy` de
 `.github/workflows/ci.yml` lance `flyctl deploy --remote-only --ha=false`. Fusionner une pull request la met donc
-en prod. Le déploiement remplace la machine (quelques secondes d'interruption ; les pages ouvertes se reconnectent
+en prod, zip de l'add-on compris (`npm run build` le refait, le site le sert sur `/addon/ForeverRaids.zip`). Le déploiement remplace la machine (quelques secondes d'interruption ; les pages ouvertes se reconnectent
 seules). `fly deploy --ha=false` depuis son poste marche toujours, pour un déploiement à la main.
 
 Le job utilise un token de déploiement fly limité à l'app, rangé dans le secret `FLY_API_TOKEN` de l'environnement
@@ -88,6 +88,10 @@ GitHub `production`, que seule la branche `main` peut utiliser. Il expire au bou
 fly tokens create deploy -a forever-raids -n github-actions -x 8760h | tr -d '\n' \
   | gh secret set FLY_API_TOKEN --env production --repo abet-v/forever-raids
 ```
+
+La CI garde aussi le zip de l'add-on 30 jours sur la page de chaque run, pull requests comprises, pour essayer une
+PR en jeu avant de la fusionner. Quand `## Version` du `.toc` change sur `main`, le job `addon-release` publie une
+release GitHub `addon-vX.Y.Z` avec le zip.
 
 ## Bot Discord
 
