@@ -25,7 +25,7 @@ jobs:
       # before it is merged.
       - uses: actions/upload-artifact@v7
         with:
-          path: public/addon/ForeverRaids.zip
+          path: public/addon/BigoutsNaddon.zip
           archive: false
           retention-days: 30
 
@@ -69,13 +69,13 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          version=$(sed -n 's/^## Version: *//p' addon/ForeverRaids/ForeverRaids.toc | tr -d '\r')
+          version=$(sed -n 's/^## Version: *//p' addon/BigoutsNaddon/BigoutsNaddon.toc | tr -d '\r')
           tag="addon-v$version"
           if gh release view "$tag" > /dev/null 2>&1; then
             echo "$tag existe déjà, rien à publier"
             exit 0
           fi
           node scripts/build-addon.ts
-          gh release create "$tag" public/addon/ForeverRaids.zip --target "$GITHUB_SHA" \
-            --title "Add-on Forever Raids $version" \
-            --notes "À dézipper dans le dossier Interface/AddOns du jeu (_forever_). Le même zip est sur https://forever-raids.fly.dev/addon/ForeverRaids.zip."
+          gh release create "$tag" public/addon/BigoutsNaddon.zip --target "$GITHUB_SHA" \
+            --title "Add-on BigoutsNaddon $version" \
+            --notes "À dézipper dans le dossier Interface/AddOns du jeu (_forever_). L'installation pas à pas est sur https://forever-raids.fly.dev/addon."

@@ -1,4 +1,4 @@
--- Forever Raids, loot module: the master loot window.
+-- BigoutsNaddon, loot module: the master loot window.
 --
 -- On Forever, as in the original game, a boss's loot stays on its corpse until the master looter
 -- hands each item out from the loot window (the game's "Assign Loot" menu, GiveMasterLoot). When

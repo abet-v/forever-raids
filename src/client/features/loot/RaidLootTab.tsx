@@ -8,6 +8,7 @@ import type { LootAward, LootImportInfo } from '../../../shared/loot.ts'
 import type { RaidDetail } from '../../../shared/types.ts'
 import { Badge, Button, Card, ConfirmButton, EmptyState, ErrorBox, Loading, clsx, useToast } from '../../components/ui.tsx'
 import { formatDateTime, formatDay, formatTime, pluralize } from '../../lib/format.ts'
+import { ADDON_NAME } from '../addon/addon.ts'
 import { RefreshError } from '../raid/RaidBits.tsx'
 import { AwardModal } from './AwardModal.tsx'
 import { ImportLootModal } from './ImportLootModal.tsx'
@@ -36,7 +37,7 @@ export function RaidLootTab({ raid }: { raid: RaidDetail }) {
             Importe le code de <code className="text-ink">/butin export</code> après le raid, puis corrige ou complète à la main.
             Le maître du butin a besoin de{' '}
             <Link href="/addon" className="font-medium text-gold underline underline-offset-4 hover:text-gold-strong">
-              l’add-on ForeverRaids
+              l’add-on {ADDON_NAME}
             </Link>
             .
           </p>

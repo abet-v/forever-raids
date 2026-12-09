@@ -1,4 +1,4 @@
--- Forever Raids, loot module: the code pasted on the website (raid page, Butin tab).
+-- BigoutsNaddon, loot module: the code pasted on the website (raid page, Butin tab).
 --
 -- "!FRL1!" followed by the base64url (no padding) of this JSON (src/server/loot/code.ts reads it):
 --   { v = 1, kind = "loot", addon, id (session), startedAt, endedAt (unix seconds),

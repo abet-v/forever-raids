@@ -1,4 +1,4 @@
--- Forever Raids, loot module: raid chat announcements and hidden add-on messages.
+-- BigoutsNaddon, loot module: raid chat announcements and hidden add-on messages.
 --
 -- Everything goes through one queue, one message every GAP seconds. While the client locks
 -- chat (InChatMessagingLockdown: boss encounters and the like) the queue waits; a message held

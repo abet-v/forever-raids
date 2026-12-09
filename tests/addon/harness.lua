@@ -1,4 +1,4 @@
--- A fake WoW: Forever client to run addon/ForeverRaids outside the game, for the loot module's
+-- A fake WoW: Forever client to run addon/BigoutsNaddon outside the game, for the loot module's
 -- scenarios (tests/addon/scenarios.lua). French client strings, a raid group whose members have
 -- surnames, bags, a trade window, chat and add-on messages, and a virtual clock.
 --
@@ -12,7 +12,7 @@ local addonDir
 
 local function tocFiles()
   local files = {}
-  for line in io.lines(addonDir .. "/ForeverRaids.toc") do
+  for line in io.lines(addonDir .. "/BigoutsNaddon.toc") do
     line = line:gsub("\r", "")
     if line ~= "" and not line:match("^#") then files[#files + 1] = (line:gsub("\\", "/")) end
   end
@@ -140,11 +140,14 @@ function H.World(opts)
     keys = {},
     lootMethod = opts.lootMethod or 3,
     autoAccept = opts.autoAccept ~= false,
+    -- Other add-ons loaded next to this one (name = true), and the ones it turned off.
+    otherAddOns = opts.otherAddOns or {},
+    disabledAddOns = {},
   }
 
   -- Globals from a previous world go away.
   for k in pairs(FR) do _G[k] = FR[k] end
-  ForeverRaidsDB = opts.db
+  BigoutsNaddonDB = opts.db
   SlashCmdList = {}
   UISpecialFrames = {}
   StaticPopupDialogs = {}
@@ -155,7 +158,7 @@ function H.World(opts)
   ChatFontNormal = {}
   Item = nil
   issecretvalue = nil
-  ForeverRaids_OnAddonCompartmentClick = nil
+  BigoutsNaddon_OnAddonCompartmentClick = nil
 
   UIParent = noopObject("Frame", "UIParent", w)
   GameTooltip = noopObject("GameTooltip", "GameTooltip", w)
@@ -232,6 +235,16 @@ function H.World(opts)
   end
   function UnitIsConnected() return true end
   C_PartyInfo = { GetLootMethod = function() return w.lootMethod, nil, w.lootMethod == 2 and 1 or nil end }
+  C_AddOns = {
+    IsAddOnLoaded = function(name)
+      local loaded = name == "BigoutsNaddon" or w.otherAddOns[name] == true
+      return loaded, loaded
+    end,
+    DisableAddOn = function(name, character)
+      w.disabledAddOns[#w.disabledAddOns + 1] = { name = name, character = character }
+    end,
+    SaveAddOns = function() w.addOnsSaved = true end,
+  }
   function GetInstanceInfo()
     local i = w.instance
     return i.name, i.kind, 9, "40", i.size, 0, false, i.id
@@ -492,9 +505,9 @@ function H.World(opts)
   w.ns = {}
   for _, file in ipairs(tocFiles()) do
     local chunk = assert(loadfile(addonDir .. "/" .. file))
-    chunk("ForeverRaids", w.ns)
+    chunk("BigoutsNaddon", w.ns)
   end
-  w:fire("ADDON_LOADED", "ForeverRaids")
+  w:fire("ADDON_LOADED", "BigoutsNaddon")
   return w
 end
 

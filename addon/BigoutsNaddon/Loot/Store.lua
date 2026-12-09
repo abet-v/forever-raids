@@ -1,4 +1,4 @@
--- Forever Raids, loot module: saved data (ForeverRaidsDB.loot) and raid sessions.
+-- BigoutsNaddon, loot module: saved data (BigoutsNaddonDB.loot) and raid sessions.
 --
 -- A session is one raid night in one instance: the items the master looter received, the
 -- awards, the bosses killed, the players seen and the soft reserves used. It is what /butin
@@ -39,8 +39,8 @@ function S.Notify(topic, ...)
 end
 
 function S.Init()
-  if type(ForeverRaidsDB) ~= "table" then ForeverRaidsDB = {} end
-  local db = ForeverRaidsDB
+  if type(BigoutsNaddonDB) ~= "table" then BigoutsNaddonDB = {} end
+  local db = BigoutsNaddonDB
   if type(db.loot) ~= "table" then db.loot = {} end
   local loot = db.loot
   loot.version = 1

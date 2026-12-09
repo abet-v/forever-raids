@@ -1,4 +1,4 @@
--- Forever Raids, loot module: shared helpers (names, items, JSON, base64, message patterns).
+-- BigoutsNaddon, loot module: shared helpers (names, items, JSON, base64, message patterns).
 --
 -- WoW: Forever names a character "Firstname Surname" (no realm); chat and links also carry the
 -- form "Firstname-Surname". U.PlayerKey folds both into "Firstname Surname", the key used
@@ -9,8 +9,8 @@ local _, ns = ...
 local U = {}
 ns.Util = U
 
-U.VERSION = "2.0.0"
-U.TAG = "|cffd8a83cForever Raids|r"
+U.VERSION = "2.1.0"
+U.TAG = "|cffd8a83cBigoutsNaddon|r"
 
 -- JSON null, for the export's nullable fields (a Lua nil would drop the key).
 U.NULL = setmetatable({}, { __tostring = function() return "null" end })

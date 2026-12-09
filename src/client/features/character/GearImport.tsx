@@ -6,7 +6,7 @@ import { deName } from '../../../shared/text.ts'
 import type { CharacterDetail } from '../../../shared/types.ts'
 import { api } from '../../api.ts'
 import { Button, ErrorBox, Field, Kbd, Textarea, useToast } from '../../components/ui.tsx'
-import { ADDON_FOLDER, ADDON_URL } from '../addon/addon.ts'
+import { ADDON_FOLDER, ADDON_NAME, ADDON_URL, ADDON_ZIP_NAME } from '../addon/addon.ts'
 import { buttonLinkClass } from './bits.tsx'
 import { applyCharacterDetail } from './cache.ts'
 
@@ -16,7 +16,7 @@ export function AddonSteps({ className, lastStep = 'Colle-le ici et valide.' }: 
     <ol className={className ?? 'flex list-decimal flex-col gap-2 pl-5 text-sm text-ink-muted marker:text-gold'}>
       <li>
         <a href={ADDON_URL} download className="font-medium text-gold underline-offset-4 hover:underline">
-          Télécharge l’add-on ForeverRaids
+          Télécharge l’add-on {ADDON_NAME}
         </a>{' '}
         (une fois suffit, il sert pour tous tes persos).
       </li>
@@ -75,7 +75,7 @@ export function GearImport({
           Importer depuis le jeu
         </h3>
         <a href={ADDON_URL} download className={buttonLinkClass}>
-          ForeverRaids.zip
+          {ADDON_ZIP_NAME}
         </a>
       </div>
       <AddonSteps />

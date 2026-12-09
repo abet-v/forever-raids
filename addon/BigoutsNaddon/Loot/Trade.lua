@@ -1,4 +1,4 @@
--- Forever Raids, loot module: handing awarded items over by trade.
+-- BigoutsNaddon, loot module: handing awarded items over by trade.
 --
 -- When the master looter opens a trade with a winner, the items owed to them are put in the
 -- trade window (up to 6), each from a bag slot that can still be traded: not bound, or bound

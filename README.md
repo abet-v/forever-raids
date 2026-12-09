@@ -10,7 +10,7 @@ Site d'organisation des raids de la guilde sur **WoW Forever** :
 - fiche de chaque personnage : stuff porté avec infobulles Wowhead, spé détectée, présence, historique ;
 - **historique** des raids passés : présence notée, boss tués, lien des logs, compte rendu ;
 - **bot Discord** : annonce des raids avec boutons d'inscription, choix du perso et de la spé, rappels avant le raid, événement Discord optionnel ;
-- **add-on en jeu** (`/fraid`) pour importer son stuff quand l'armurerie n'est pas disponible ;
+- **add-on en jeu** BigoutsNaddon (`/fraid`) pour importer son stuff quand l'armurerie n'est pas disponible ;
 - **butin** : en raid, l'add-on (`/butin`) annonce les jets, lit les réservations softres.it et attribue les objets.
   Le site garde ensuite qui a gagné quoi (onglet **Butin** des raids, page `/butin` avec les stats).
 
@@ -77,7 +77,7 @@ fly scale count 1 --yes                 # toujours une seule machine
 
 Ensuite, chaque commit sur `main` qui passe la CI part en ligne tout seul : le job `deploy` de
 `.github/workflows/ci.yml` lance `flyctl deploy --remote-only --ha=false`. Fusionner une pull request la met donc
-en prod, zip de l'add-on compris (`npm run build` le refait, le site le sert sur `/addon/ForeverRaids.zip`). Le déploiement remplace la machine (quelques secondes d'interruption ; les pages ouvertes se reconnectent
+en prod, zip de l'add-on compris (`npm run build` le refait, le site le sert sur `/addon/BigoutsNaddon.zip`). Le déploiement remplace la machine (quelques secondes d'interruption ; les pages ouvertes se reconnectent
 seules). `fly deploy --ha=false` depuis son poste marche toujours, pour un déploiement à la main.
 
 Le job utilise un token de déploiement fly limité à l'app, rangé dans le secret `FLY_API_TOKEN` de l'environnement
@@ -147,9 +147,11 @@ Sur Discord, le bot suit les mêmes règles :
   30 jours).
 - **Raider.IO** : utilisé sans clé Battle.net, à la demande seulement ; les données peuvent dater de quelques jours.
   Sa recherche de noms sert aussi à l'autocomplétion, avec ou sans clé (`RAIDERIO_FALLBACK=0` la coupe).
-- **Add-on** : `addon/ForeverRaids` (zippé dans `public/addon/ForeverRaids.zip` à chaque build). En jeu, `/fraid`
-  affiche un code à coller sur la fiche du perso. Les exports WoWSims sont aussi acceptés. La page Add-on du site
-  (`/addon`) donne le zip, sa version et l'installation pas à pas.
+- **Add-on** : BigoutsNaddon, dans `addon/BigoutsNaddon` (zippé dans `public/addon/BigoutsNaddon.zip` à chaque
+  build). En jeu, `/fraid` affiche un code à coller sur la fiche du perso. Les exports WoWSims sont aussi acceptés. La
+  page Add-on du site (`/addon`) donne le zip, sa version et l'installation pas à pas. Jusqu'à la 2.0.0, l'add-on
+  s'appelait ForeverRaids. L'ancien lien du zip mène au nouveau, et l'add-on désactive l'ancien s'il le trouve encore
+  installé. Son nom est dans `src/shared/addon.ts`.
 
 ## Butin en raid (`/butin`)
 
@@ -185,7 +187,7 @@ Commandes : `/butin` (la fenêtre), `/butin sr`, `/butin jet <objet>`, `/butin d
 seule après 6 h sans butin ou dans un autre raid.
 
 Le module n'a pas encore servi en vrai raid, les retours de la première soirée sont bienvenus. Ses scénarios tournent
-hors du jeu dans un faux client (`tests/addon/`), avec `npm test` ou `lua5.1 tests/addon/scenarios.lua addon/ForeverRaids`.
+hors du jeu dans un faux client (`tests/addon/`), avec `npm test` ou `lua5.1 tests/addon/scenarios.lua addon/BigoutsNaddon`.
 
 ## Butin sur le site
 

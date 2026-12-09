@@ -1,11 +1,11 @@
 -- Scenarios of the in-game loot module, run in the fake client of harness.lua.
--- Usage: lua5.1 tests/addon/scenarios.lua addon/ForeverRaids
+-- Usage: lua5.1 tests/addon/scenarios.lua addon/BigoutsNaddon
 -- Prints "ok <name>" or "not ok <name>: <error>" per scenario, then "EXPORT=<code>" lines that
 -- tests/addon/loot-addon.test.ts hands to the website's decoder. Exits 1 when one fails.
 
 local here = arg[0]:match("^(.*)/[^/]*$") or "."
 local H = dofile(here .. "/harness.lua")
-local addonDir = arg[1] or "addon/ForeverRaids"
+local addonDir = arg[1] or "addon/BigoutsNaddon"
 
 local exports = {}
 
@@ -65,13 +65,28 @@ local function scenario(name, fn) scenarios[#scenarios + 1] = { name = name, fn 
 
 scenario("loads, registers /butin and the soft-reserve tooltip", function()
   local w = H.World()
-  truthy(SlashCmdList.FOREVERRAIDSLOOT, "slash command")
-  eq(SLASH_FOREVERRAIDSLOOT1, "/butin")
-  truthy(SlashCmdList.FOREVERRAIDS, "the /fraid command still exists")
+  truthy(SlashCmdList.BIGOUTSNADDONLOOT, "slash command")
+  eq(SLASH_BIGOUTSNADDONLOOT1, "/butin")
+  truthy(SlashCmdList.BIGOUTSNADDON, "the /fraid command still exists")
   truthy(w.tooltipCalls[0], "tooltip post-call")
-  truthy(ForeverRaids_OnAddonCompartmentClick, "addon compartment")
-  eq(type(ForeverRaidsDB.loot.settings), "table", "saved settings")
-  eq(ForeverRaidsDB.loot.settings.msMax, 100)
+  truthy(BigoutsNaddon_OnAddonCompartmentClick, "addon compartment")
+  eq(type(BigoutsNaddonDB.loot.settings), "table", "saved settings")
+  eq(BigoutsNaddonDB.loot.settings.msMax, 100)
+end)
+
+scenario("turns the old ForeverRaids add-on off when both are loaded", function()
+  local w = H.World({ otherAddOns = { ForeverRaids = true } })
+  w:fire("PLAYER_LOGIN")
+  eq(#w.disabledAddOns, 1, "add-ons turned off")
+  eq(w.disabledAddOns[1].name, "ForeverRaids")
+  eq(w.disabledAddOns[1].character, nil, "for every character")
+  truthy(w.addOnsSaved, "add-on list saved")
+  truthy(w:printedContaining("l'ancien add-on ForeverRaids est encore installé"), "player told")
+
+  local alone = H.World()
+  alone:fire("PLAYER_LOGIN")
+  eq(#alone.disabledAddOns, 0, "nothing to turn off")
+  eq(alone:printedContaining("ForeverRaids"), nil, "nothing said")
 end)
 
 scenario("keeps saved settings and fixes broken ones", function()
@@ -95,7 +110,7 @@ scenario("lists the items the master looter receives in a raid, with the boss", 
   eq(session.zone.instanceId, 249)
   eq(#session.bosses, 1)
   truthy(session.players["Sarouelman Lebabos"], "raid members recorded")
-  truthy(w.named.ForeverRaidsLootFrame and w.named.ForeverRaidsLootFrame:IsShown(), "window opened")
+  truthy(w.named.BigoutsNaddonLootFrame and w.named.BigoutsNaddonLootFrame:IsShown(), "window opened")
 end)
 
 scenario("ignores loot outside a raid group and failed boss attempts", function()
@@ -115,17 +130,17 @@ scenario("lists a boss corpse's items once when the master looter opens it", fun
   eq(pending[1].where, "corpse")
   eq(pending[1].boss.name, "Onyxia")
   truthy(w:printedContaining("3 objets sur le corps"), "said in the chat frame")
-  truthy(w.named.ForeverRaidsLootFrame and w.named.ForeverRaidsLootFrame:IsShown(), "window opened")
+  truthy(w.named.BigoutsNaddonLootFrame and w.named.BigoutsNaddonLootFrame:IsShown(), "window opened")
   w:closeLoot()
-  w.named.ForeverRaidsLootFrame:Hide()
+  w.named.BigoutsNaddonLootFrame:Hide()
   w:openLoot()
   eq(#w.ns.Awards.Pending(session), 3, "opened again: nothing new")
-  truthy(w.named.ForeverRaidsLootFrame:IsShown(), "the window shows up again: items still to hand out")
+  truthy(w.named.BigoutsNaddonLootFrame:IsShown(), "the window shows up again: items still to hand out")
   for _, entry in ipairs(w.ns.Awards.Pending(session)) do w.ns.Awards.RemovePending(entry.id) end
   w:closeLoot()
-  w.named.ForeverRaidsLootFrame:Hide()
+  w.named.BigoutsNaddonLootFrame:Hide()
   w:openLoot()
-  eq(w.named.ForeverRaidsLootFrame:IsShown(), false, "nothing left to hand out: the window stays closed")
+  eq(w.named.BigoutsNaddonLootFrame:IsShown(), false, "nothing left to hand out: the window stays closed")
 
   local epics = H.World({ lootMethod = 2, lootThreshold = 4 }) -- blue items go to the group's rolls
   epics:fire("ENCOUNTER_END", 1084, "Onyxia", 9, 40, 1)
@@ -147,7 +162,7 @@ scenario("gives a roll's winner the item straight from the corpse", function()
   w.keys.alt = true
   HandleModifiedItemClick(H.Link(18205)) -- Alt+click in the loot window
   w.keys.alt = false
-  local frame = w.named.ForeverRaidsRollFrame
+  local frame = w.named.BigoutsNaddonRollFrame
   eq(frame.prepared.pending.where, "corpse", "the corpse's entry")
   frame.start:Click()
   w:roll("Orwen Valcourt", 99, 1, 100)
@@ -202,7 +217,7 @@ scenario("an award made with the corpse closed leaves when it opens again", func
   truthy(w:printedContaining("partira chez Sarouelman Lebabos à la prochaine ouverture du corps"), "told")
   eq(#w.given, 0)
   w.ns.UI.ShowMaster("owed")
-  eq(strip(w.named.ForeverRaidsLootFrame.lists.owed.rows[1].left:GetText()), "sur le corps")
+  eq(strip(w.named.BigoutsNaddonLootFrame.lists.owed.rows[1].left:GetText()), "sur le corps")
   w:openLoot()
   w:advance(1)
   eq(w.given[1] and w.given[1].to, "Sarouelman Lebabos", "handed out on opening")
@@ -257,7 +272,7 @@ scenario("runs a roll: announce, countdown, rolls sorted, award", function()
   w:advance(0.5)
   eq(w.addonSent[1].text:sub(1, 2), "R~", "roll message to the raid")
   -- The raider window shows for us too (we lead, so we are trusted).
-  truthy(w.named.ForeverRaidsRollPopup and w.named.ForeverRaidsRollPopup:IsShown(), "raider window")
+  truthy(w.named.BigoutsNaddonRollPopup and w.named.BigoutsNaddonRollPopup:IsShown(), "raider window")
   w.ns.Raider.Roll("high")
   eq(w.rolled[1].high, 100, "Besoin rolls 1-100")
 
@@ -389,7 +404,7 @@ scenario("imports the softres.it Gargul export and rolls a reserved item among i
   end
   truthy(hardEntry, "hard-reserved item pending")
   w.ns.UI.RollFor(hardEntry)
-  truthy(strip(w.named.ForeverRaidsRollFrame.sr:GetText() or ""):find("HR : Quête de la guilde", 1, true), "HR in the roll window")
+  truthy(strip(w.named.BigoutsNaddonRollFrame.sr:GetText() or ""):find("HR : Quête de la guilde", 1, true), "HR in the roll window")
 end)
 
 scenario("offers a single present reserver the item without a roll", function()
@@ -399,7 +414,7 @@ scenario("offers a single present reserver the item without a roll", function()
   local entry = w.ns.Awards.Pending(w.ns.Store.Current())[1]
   w.ns.UI.RollFor(entry)
   eq(#w.chat, 0, "nothing announced yet")
-  local frame = w.named.ForeverRaidsRollFrame
+  local frame = w.named.BigoutsNaddonRollFrame
   truthy(frame and frame:IsShown(), "roll window prepared")
   eq(frame.prepared.only.key, "Sarouelman Lebabos")
   frame.giveSr:Click()
@@ -514,10 +529,10 @@ scenario("only trusted players open the raider window", function()
   local w = H.World()
   local deliver = w.ns.Comm.Deliver
   deliver("R~abc~item:17078~20~open~100~99~", "Bjorn-Pierrefroide") -- a member, not a leader
-  local popup = w.named.ForeverRaidsRollPopup
+  local popup = w.named.BigoutsNaddonRollPopup
   eq(popup and popup:IsShown() or false, false, "ignored")
   deliver("R~abc~item:17078~20~sr~100~0~Orwen Valcourt", "Éloïse-Brisecorne") -- an assistant
-  popup = w.named.ForeverRaidsRollPopup
+  popup = w.named.BigoutsNaddonRollPopup
   truthy(popup:IsShown(), "shown")
   eq(w.ns.Raider.active.allowed, false, "reserved by someone else")
   w.ns.Raider.Roll("high")
@@ -530,14 +545,14 @@ scenario("Alt+click prepares a roll; /butin donner awards without one", function
   local w = H.World()
   w.keys.alt = true
   HandleModifiedItemClick(H.Link(18205))
-  local frame = w.named.ForeverRaidsRollFrame
+  local frame = w.named.BigoutsNaddonRollFrame
   truthy(frame and frame:IsShown(), "roll window")
   eq(frame.prepared.item.id, 18205)
   frame.start:Click()
   truthy(w.ns.Rolls.IsRunning(), "started from the window")
   w.ns.Rolls.Cancel()
   w.keys.alt = false
-  SlashCmdList.FOREVERRAIDSLOOT("donner " .. H.Link(22222) .. " Bjorn")
+  SlashCmdList.BIGOUTSNADDONLOOT("donner " .. H.Link(22222) .. " Bjorn")
   local award = w.ns.Store.Current().awards[1]
   eq(award.player, "Bjorn Pierrefroide")
   eq(award.kind, "free")
@@ -549,7 +564,7 @@ scenario("gives without a roll from the menu, for disenchanting too", function()
   w:loot(18205)
   local pending = w.ns.Awards.Pending(w.ns.Store.Current())
   w.ns.UI.ShowMaster("pending")
-  local frame = w.named.ForeverRaidsLootFrame
+  local frame = w.named.BigoutsNaddonLootFrame
   local row = frame.lists.pending.rows[1]
   row.give:Click()
   w:clickMenu(w.menus[#w.menus], "Désenchantement / banque", "Bjorn Pierrefroide")
@@ -565,17 +580,17 @@ scenario("reopens an ended roll instead of rolling again, and never awards twice
   local entry = w.ns.Awards.Pending(w.ns.Store.Current())[1]
   w.ns.UI.RollFor(entry)
   w:roll("Orwen Valcourt", 80, 1, 100)
-  w.named.ForeverRaidsRollFrame:Hide() -- closed while it runs
+  w.named.BigoutsNaddonRollFrame:Hide() -- closed while it runs
   w:advance(21)
   w.ns.UI.ShowMaster("pending")
-  truthy(w.named.ForeverRaidsLootFrame.showRoll:IsShown(), "a button brings the roll back")
+  truthy(w.named.BigoutsNaddonLootFrame.showRoll:IsShown(), "a button brings the roll back")
   local announced = #w.chat
   w.ns.UI.RollFor(entry)
   eq(#w.chat, announced, "no new roll announced")
   eq(w.ns.Rolls.current.state, "ended")
-  truthy(w.named.ForeverRaidsRollFrame:IsShown(), "results shown again")
+  truthy(w.named.BigoutsNaddonRollFrame:IsShown(), "results shown again")
   -- Given from the menu while its roll waits: the roll is settled, no second award possible.
-  local row = w.named.ForeverRaidsLootFrame.lists.pending.rows[1]
+  local row = w.named.BigoutsNaddonLootFrame.lists.pending.rows[1]
   row.give:Click()
   w:clickMenu(w.menus[#w.menus], "Bjorn Pierrefroide")
   eq(w.ns.Rolls.current, nil, "roll settled")
@@ -645,7 +660,7 @@ scenario("exports the session for the website", function()
   truthy(#data.players >= 5, "players")
   -- The window shows the same code.
   w.ns.UI.ShowExport()
-  eq(w.named.ForeverRaidsLootExportFrame.code, code)
+  eq(w.named.BigoutsNaddonLootExportFrame.code, code)
   exports[#exports + 1] = code
 end)
 
@@ -663,7 +678,7 @@ scenario("plays alone: announcements printed, messages looped back", function()
   w.ns.Rolls.Start(17078)
   eq(#w.chat, 0, "no chat out of a group")
   truthy(w:printedContaining("toi seul le vois"), "printed instead")
-  truthy(w.named.ForeverRaidsRollPopup and w.named.ForeverRaidsRollPopup:IsShown(), "your own raider window")
+  truthy(w.named.BigoutsNaddonRollPopup and w.named.BigoutsNaddonRollPopup:IsShown(), "your own raider window")
   w:roll("Sokushi Seigen", 42, 1, 100)
   eq(#rollsBy(w, "Sokushi Seigen"), 1, "solo roll counted")
 end)

@@ -1,12 +1,12 @@
 ## Interface: 16001
-## Title: Forever Raids
+## Title: BigoutsNaddon
 ## Notes: /butin : jets de butin en raid, réservations softres.it, export vers le site de la guilde. /fraid : le code de ton perso pour le site.
-## Version: 2.0.0
+## Version: 2.1.0
 ## IconTexture: Interface\Icons\INV_Misc_Note_01
-## SavedVariables: ForeverRaidsDB
-## AddonCompartmentFunc: ForeverRaids_OnAddonCompartmentClick
+## SavedVariables: BigoutsNaddonDB
+## AddonCompartmentFunc: BigoutsNaddon_OnAddonCompartmentClick
 
-ForeverRaids.lua
+BigoutsNaddon.lua
 Loot\Util.lua
 Loot\Inflate.lua
 Loot\Store.lua
