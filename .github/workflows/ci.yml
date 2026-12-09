@@ -21,3 +21,25 @@ jobs:
         run: sudo apt-get update -q && sudo apt-get install -y -q lua5.1
       - run: npm ci --no-audit --no-fund
       - run: npm run check
+
+  # Every push to main that passes the checks goes live on fly.io (one machine, see fly.toml).
+  # FLY_API_TOKEN is a fly deploy token for this app only, kept in the "production"
+  # environment, which only main can use. Pull requests never reach this job.
+  deploy:
+    needs: check
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: production
+      url: https://forever-raids.fly.dev
+    concurrency:
+      group: deploy-production
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v5
+      - uses: superfly/flyctl-actions/setup-flyctl@fc53c09e1bc3be6f54706524e3b82c4f462f77be # 1.5
+      - name: Déploiement sur fly.io
+        run: flyctl deploy --remote-only --ha=false
+        env:
+          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}

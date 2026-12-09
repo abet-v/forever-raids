@@ -44,5 +44,5 @@ révoquer, le supprimer de l'historique ne suffit pas.
 
 ## Production
 
-Le site de la guilde tourne sur fly.io et seul le mainteneur déploie. Une pull request fusionnée n'est pas en ligne
-tant qu'il n'a pas redéployé.
+Le site de la guilde tourne sur fly.io. Chaque commit sur `main` qui passe la CI part en ligne tout seul : une pull
+request fusionnée est en prod quelques minutes après. Seul le mainteneur fusionne.
