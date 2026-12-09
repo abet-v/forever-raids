@@ -1,7 +1,22 @@
 ## Interface: 16001
 ## Title: Forever Raids
-## Notes: /fraid : le code de ton perso (stuff, talents) à coller sur le site de raids de la guilde.
-## Version: 1.0.0
+## Notes: /butin : jets de butin en raid, réservations softres.it, export vers le site de la guilde. /fraid : le code de ton perso pour le site.
+## Version: 2.0.0
 ## IconTexture: Interface\Icons\INV_Misc_Note_01
+## SavedVariables: ForeverRaidsDB
+## AddonCompartmentFunc: ForeverRaids_OnAddonCompartmentClick
 
 ForeverRaids.lua
+Loot\Util.lua
+Loot\Inflate.lua
+Loot\Store.lua
+Loot\Comm.lua
+Loot\SoftRes.lua
+Loot\Rolls.lua
+Loot\Awards.lua
+Loot\Trade.lua
+Loot\LootWindow.lua
+Loot\Export.lua
+Loot\Raider.lua
+Loot\UI.lua
+Loot\Main.lua

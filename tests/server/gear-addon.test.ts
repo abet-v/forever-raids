@@ -33,7 +33,8 @@ describe('in-game add-on', () => {
     const toc = fs.readFileSync(tocPath, 'utf8')
     expect(toc).toMatch(/^## Interface: 16001$/m)
     expect(toc).toMatch(/^ForeverRaids\.lua$/m)
-    expect(toc).not.toMatch(/SavedVariables/)
+    // /fraid saves nothing; the loot module (/butin) keeps its sessions in ForeverRaidsDB.
+    expect(toc).toMatch(/^## SavedVariables: ForeverRaidsDB$/m)
   })
 
   it('zips every source file so the archive extracts as ForeverRaids/', () => {
