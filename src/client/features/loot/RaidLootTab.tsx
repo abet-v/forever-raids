@@ -7,6 +7,7 @@ import type { LootAward, LootImportInfo } from '../../../shared/loot.ts'
 import type { RaidDetail } from '../../../shared/types.ts'
 import { Badge, Button, Card, ConfirmButton, EmptyState, ErrorBox, Loading, clsx, useToast } from '../../components/ui.tsx'
 import { formatDateTime, formatDay, formatTime, pluralize } from '../../lib/format.ts'
+import { ADDON_URL } from '../character/GearImport.tsx'
 import { RefreshError } from '../raid/RaidBits.tsx'
 import { AwardModal } from './AwardModal.tsx'
 import { ImportLootModal } from './ImportLootModal.tsx'
@@ -33,6 +34,11 @@ export function RaidLootTab({ raid }: { raid: RaidDetail }) {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <p className="max-w-xl text-sm text-ink-muted">
             Importe le code de <code className="text-ink">/butin export</code> après le raid, puis corrige ou complète à la main.
+            Le maître du butin a besoin de l’add-on{' '}
+            <a href={ADDON_URL} download className="font-medium text-gold underline underline-offset-4 hover:text-gold-strong">
+              ForeverRaids.zip
+            </a>
+            .
           </p>
           <div className="flex flex-wrap gap-2">
             <Button variant="primary" size="sm" onClick={() => setImportOpen(true)}>
