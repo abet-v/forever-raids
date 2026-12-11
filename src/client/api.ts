@@ -32,6 +32,7 @@ import type {
   LootPreview,
   RaidLoot,
 } from '../shared/loot.ts'
+import type { AssignmentRow, RaidStrat, StratNote } from '../shared/strat.ts'
 
 export class ApiError extends Error {
   readonly status: number
@@ -255,6 +256,16 @@ export const api = {
   characterLoot: (id: number) => request<LootAwardWithRaid[]>('GET', `/characters/${id}/loot`),
   lootOverview: () => request<LootOverview>('GET', '/loot'),
 
+  raidStrat: (raidId: number) => request<RaidStrat>('GET', `/raids/${raidId}/strat`),
+  /** Who does what on a boss; null goes back to the default lines. */
+  setAssignments: (raidId: number, bossKey: string, rows: AssignmentRow[] | null) =>
+    request<RaidStrat>('PUT', `/raids/${raidId}/strat/${encodeURIComponent(bossKey)}`, { rows }),
+  copyAssignments: (raidId: number, fromRaidId: number) =>
+    request<RaidStrat>('POST', `/raids/${raidId}/strat/copy`, { fromRaidId }),
+  /** Notes of a section of an instance; null goes back to the site's default. */
+  setStratNote: (instance: string, section: string, text: string | null) =>
+    request<StratNote>('PUT', `/strat/${encodeURIComponent(instance)}/${encodeURIComponent(section)}`, { text }),
+
   settings: () => request<Settings>('GET', '/settings'),
   updateSettings: (patch: Partial<Settings>) => request<Settings>('PUT', '/settings', patch),
   discordChannels: () => request<DiscordChannel[]>('GET', '/discord/channels'),
@@ -285,6 +296,8 @@ export const qk = {
   raidLoot: (raidId: number) => ['loot', 'raid', raidId] as const,
   characterLoot: (id: number) => ['loot', 'character', id] as const,
   lootOverview: ['loot', 'all'] as const,
+  stratAll: ['strat'] as const,
+  raidStrat: (raidId: number) => ['strat', raidId] as const,
 }
 
 export function useConfig() {
@@ -368,6 +381,10 @@ export function useCharacterLoot(id: number) {
 
 export function useLootOverview() {
   return useQuery({ queryKey: qk.lootOverview, queryFn: api.lootOverview })
+}
+
+export function useRaidStrat(raidId: number, enabled = true) {
+  return useQuery({ queryKey: qk.raidStrat(raidId), queryFn: () => api.raidStrat(raidId), enabled })
 }
 
 /** Every loot read: a raid's tab, character pages and the /butin stats. */
@@ -485,9 +502,18 @@ export function listenLiveUpdates(qc: QueryClient): () => void {
           void qc.invalidateQueries({ queryKey: qk.armoryCharacterAll, refetchType: 'none' })
           // A winner unknown at import is linked once the character exists.
           void qc.invalidateQueries({ queryKey: qk.lootAll, refetchType: 'none' })
+          // The strategy tab names its players.
+          void qc.invalidateQueries({ queryKey: qk.stratAll })
           break
         case 'loot':
           invalidateLoot(qc)
+          break
+        case 'strat':
+          void qc.invalidateQueries({ queryKey: qk.raidStrat(e.raidId) })
+          break
+        case 'strat-notes':
+          // Every raid of the instance shows these notes.
+          void qc.invalidateQueries({ queryKey: qk.stratAll })
           break
         case 'settings':
           void qc.invalidateQueries({ queryKey: qk.config })

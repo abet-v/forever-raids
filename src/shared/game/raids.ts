@@ -1,7 +1,10 @@
 // Raids of WoW Forever (research of 2026-11-29: Blizzard raid overview, client DB2 build
-// 1.60.1.71139, Icy Veins). Sizes are fixed: no flex, no Heroic. The first tier opens on
-// 2026-12-09. Boss order follows the client's Legacy challenge, not a confirmed kill order:
-// Forever has no dungeon journal and Hyjal Summit's paths branch.
+// 1.60.1.71139, Icy Veins). Sizes are fixed: no flex, no Heroic. The first tier opened on
+// 2026-12-09. Boss order is the order the site shows everywhere (strategy tab, report, loot).
+// The Barrow Deeps follow the kill order of Kesslive's week-1 video ("Week 1 Barrow Deeps easy
+// 5/8", entering from Winterspring); the three bosses behind its door keep the client's order.
+// Other raids follow the client's Legacy challenge: Forever has no dungeon journal and Hyjal
+// Summit's paths branch.
 
 export interface BossInfo {
   key: string
@@ -30,6 +33,8 @@ export interface RaidInfo {
   roleTargets?: { tank: [number, number]; healer: [number, number] }
   /** Short French notes shown on the raid page. */
   notes?: string[]
+  /** A door that stays shut until the raid has something (a key, a reputation), before a boss. */
+  gate?: { beforeBoss: string; label: string }
 }
 
 const LIST: RaidInfo[] = [
@@ -44,15 +49,19 @@ const LIST: RaidInfo[] = [
     icon: 'inv_misc_root_01',
     roleTargets: { tank: [2, 2], healer: [2, 3] },
     notes: [
-      'Nouveau raid à 10 sous le mont Hyjal (entrées par Hyjal, Berceau-de-l’Hiver et le Repaire des Noiregueules).',
-      'Ordre des boss non confirmé avant l’ouverture.',
+      'Raid à 10 sous le mont Hyjal. Entrée conseillée : Berceau-de-l’Hiver (ruines de Kel’Theril). Par Hyjal, le premier boss est le Puits du chagrin, le plus dur.',
+      'Les 3 derniers boss sont derrière une porte : il faut la Brooch of the Wardens (fragments des 5 premiers boss) et de la réputation avec Les Guetteurs.',
     ],
+    gate: {
+      beforeBoss: 'dellynar-songwood',
+      label: 'Porte scellée : Brooch of the Wardens (fragments des 5 premiers boss) et réputation avec Les Guetteurs',
+    },
     bosses: [
       { key: 'chillhowl', nameFr: 'Froidhurle', nameEn: 'Chillhowl' },
       { key: 'elder-tangleclaw', nameFr: 'Ancien Griffe-nouée', nameEn: 'Elder Tangleclaw' },
-      { key: 'khalith', nameFr: 'Khalith la Tisseffroi', nameEn: 'Khalith the Dreadspinner' },
-      { key: 'well-of-sorrow', nameFr: 'Puits du chagrin', nameEn: 'Well of Sorrow' },
       { key: 'amethrax', nameFr: 'Améthrax', nameEn: 'Amethrax' },
+      { key: 'well-of-sorrow', nameFr: 'Puits du chagrin', nameEn: 'Well of Sorrow' },
+      { key: 'khalith', nameFr: 'Khalith la Tisseffroi', nameEn: 'Khalith the Dreadspinner' },
       { key: 'dellynar-songwood', nameFr: 'Del’lynar Chantebois', nameEn: "Del'lynar Songwood" },
       { key: 'ravus-and-darlissa', nameFr: 'Ravus et Darlissa', nameEn: 'Ravus and Darlissa' },
       { key: 'sonya-darkhallow', nameFr: 'Sonya Sanctombre', nameEn: 'Sonya Darkhallow', final: true },

@@ -7,6 +7,8 @@ Site d'organisation des raids de la guilde sur **WoW Forever** :
   (voir [Ajouter un perso](#ajouter-un-perso)) ;
 - onglet **Compo** : rôles, classes, buffs de raid, debuffs appliqués et utilitaires, avec ce qui manque et les conflits (« 2 démonistes pour 3 malédictions ») ;
 - onglet **Groupes** : placement en groupes de 5 (glisser-déposer ou toucher-placer), remplissage automatique, buffs de groupe obtenus ;
+- onglet **Strat** : l'ordre des boss, ce qu'il ne faut pas oublier sur chacun (notes réécrites par les officiers pour
+  toute l'instance) et qui fait quoi sur chaque boss du raid, avec un récapitulatif par joueur ;
 - fiche de chaque personnage : stuff porté avec infobulles Wowhead, spé détectée, présence, historique ;
 - **historique** des raids passés : présence notée, boss tués, lien des logs, compte rendu ;
 - **bot Discord** : annonce des raids avec boutons d'inscription, choix du perso et de la spé, rappels avant le raid, événement Discord optionnel ;
