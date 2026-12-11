@@ -1,0 +1,277 @@
+// Strategy tab: notes per boss rewritten per instance, and who does what on each boss of a raid.
+
+import { describe, expect, it } from 'vitest'
+import { createApp } from '../../src/server/app.ts'
+import { createAuth } from '../../src/server/auth.ts'
+import { loadConfig } from '../../src/server/config.ts'
+import { createBus } from '../../src/server/events.ts'
+import { cleanNoteText, StratStore } from '../../src/server/strat/store.ts'
+import { RAIDS } from '../../src/shared/game/raids.ts'
+import { defaultNotes } from '../../src/shared/game/strats.ts'
+import { noteLines } from '../../src/shared/strat.ts'
+import type { LiveEvent } from '../../src/shared/types.ts'
+import { testRepo } from './fixtures/gear/helpers.ts'
+
+const OFFICER = 'officer-pass'
+const WEEK_1 = '2026-12-10T19:00:00.000Z'
+const WEEK_2 = '2026-12-17T19:00:00.000Z'
+
+function setup() {
+  const repo = testRepo()
+  const store = new StratStore(repo)
+  const raid = repo.createRaid({ title: 'Profondeurs semaine 1', instance: 'bd', startsAt: WEEK_1 })
+  const bigout = repo.createCharacter({ name: 'Bigout', surname: 'Lefort', class: 'WARRIOR', spec: 'prot' })
+  const kaelis = repo.createCharacter({ name: 'Kaelis', class: 'ROGUE', spec: 'combat' })
+  const alicia = repo.createCharacter({ name: 'Alicia', class: 'PRIEST', spec: 'disc' })
+  for (const c of [bigout, kaelis, alicia])
+    repo.upsertSignup({ raidId: raid.id, characterId: c.id, status: 'confirmed', source: 'web', force: true })
+  return { repo, store, raid, bigout, kaelis, alicia }
+}
+
+describe('strategy store', () => {
+  it('starts from the site’s notes and lines, bosses in the instance’s order', () => {
+    const t = setup()
+    const st = t.store.raidStrat(t.raid.id)
+    const order = RAIDS.bd!.bosses.map((b) => b.key)
+    expect(order.slice(0, 5)).toEqual(['chillhowl', 'elder-tangleclaw', 'amethrax', 'well-of-sorrow', 'khalith'])
+    expect(st.notes.map((n) => n.section)).toEqual(['general', ...order])
+    expect(st.notes.every((n) => !n.custom)).toBe(true)
+    expect(st.notes[0]!.text).toContain('Berceau-de-l’Hiver')
+    expect(st.assignments.map((a) => a.bossKey)).toEqual(order)
+    const amethrax = st.assignments.find((a) => a.bossKey === 'amethrax')!
+    expect(amethrax).toMatchObject({ saved: false, updatedBy: null })
+    expect(amethrax.rows).toEqual([
+      { label: 'Tank rond', characterIds: [] },
+      { label: 'Tank carré', characterIds: [] },
+    ])
+    // Bosses nobody has seen yet start empty.
+    expect(st.assignments.find((a) => a.bossKey === 'sonya-darkhallow')!.rows).toEqual([])
+    expect(st.characters).toEqual([])
+    expect(st.previous).toBeNull()
+  })
+
+  it('has no strategy for a free-form outing', () => {
+    const t = setup()
+    const other = t.repo.createRaid({ title: 'Sortie', instance: 'other', startsAt: WEEK_1 })
+    expect(t.store.raidStrat(other.id)).toMatchObject({ notes: [], assignments: [], characters: [] })
+    expect(() => t.store.setNote('other', 'general', 'x', 'officer')).toThrow(/Pas de stratégie/)
+  })
+
+  it('saves who does what, cleaned, and goes back to the default lines on reset', () => {
+    const t = setup()
+    const st = t.store.setAssignments(
+      t.raid.id,
+      'khalith',
+      [
+        { label: '  Tank   (Broodweaver) ', characterIds: [t.bigout.id] },
+        { label: 'Ralentit Khalith', characterIds: [t.kaelis.id, t.kaelis.id] },
+        { label: '', characterIds: [] },
+      ],
+      'officer',
+    )
+    const khalith = st.assignments.find((a) => a.bossKey === 'khalith')!
+    expect(khalith).toMatchObject({ saved: true, updatedBy: 'officer' })
+    expect(khalith.rows).toEqual([
+      { label: 'Tank (Broodweaver)', characterIds: [t.bigout.id] },
+      { label: 'Ralentit Khalith', characterIds: [t.kaelis.id] },
+    ])
+    expect(st.characters.map((c) => c.name).sort()).toEqual(['Bigout', 'Kaelis'])
+    expect(st.characters.find((c) => c.name === 'Bigout')).toEqual({
+      id: t.bigout.id,
+      name: 'Bigout',
+      surname: 'Lefort',
+      class: 'WARRIOR',
+      spec: 'prot',
+    })
+    // An empty list is a choice: no line at all on this boss.
+    expect(t.store.setAssignments(t.raid.id, 'chillhowl', [], 'officer').assignments[0]).toMatchObject({ saved: true, rows: [] })
+    const reset = t.store.setAssignments(t.raid.id, 'khalith', null, 'officer')
+    expect(reset.assignments.find((a) => a.bossKey === 'khalith')).toMatchObject({ saved: false })
+    expect(reset.assignments.find((a) => a.bossKey === 'khalith')!.rows[0]).toEqual({ label: 'Tank (Broodweaver)', characterIds: [] })
+    expect(t.repo.listAudit({ raidId: t.raid.id }).map((e) => e.action)).toEqual(
+      expect.arrayContaining(['strat.assign', 'strat.reset']),
+    )
+  })
+
+  it('refuses unknown bosses and players, lines without a label and too many lines', () => {
+    const t = setup()
+    expect(() => t.store.setAssignments(t.raid.id, 'onyxia', [], 'officer')).toThrow(/Boss inconnu/)
+    expect(() => t.store.setAssignments(t.raid.id, 'khalith', [{ label: 'Slow', characterIds: [999] }], 'officer')).toThrow(
+      /inconnu/,
+    )
+    expect(() => t.store.setAssignments(t.raid.id, 'khalith', [{ label: ' ', characterIds: [t.kaelis.id] }], 'officer')).toThrow(
+      /intitulé/,
+    )
+    expect(() =>
+      t.store.setAssignments(t.raid.id, 'khalith', [{ label: 'x'.repeat(81), characterIds: [] }], 'officer'),
+    ).toThrow(/trop long/)
+    const many = Array.from({ length: 21 }, (_, i) => ({ label: `Ligne ${i}`, characterIds: [] }))
+    expect(() => t.store.setAssignments(t.raid.id, 'khalith', many, 'officer')).toThrow(/20 lignes/)
+    expect(() => t.store.setAssignments(999, 'khalith', [], 'officer')).toThrow(/introuvable/)
+  })
+
+  it('drops a deleted character from the lines, and the lines go with their raid', () => {
+    const t = setup()
+    t.store.setAssignments(t.raid.id, 'amethrax', [{ label: 'Tank rond', characterIds: [t.bigout.id, t.alicia.id] }], 'officer')
+    t.repo.deleteCharacter(t.alicia.id)
+    const st = t.store.raidStrat(t.raid.id)
+    expect(st.assignments.find((a) => a.bossKey === 'amethrax')!.rows).toEqual([{ label: 'Tank rond', characterIds: [t.bigout.id] }])
+    expect(st.characters.map((c) => c.id)).toEqual([t.bigout.id])
+    t.repo.deleteRaid(t.raid.id)
+    expect(t.repo.db.prepare('SELECT COUNT(*) AS n FROM raid_assignments').get()).toEqual({ n: 0 })
+  })
+
+  it('starts a raid from the lines of the previous one, with the players signed up', () => {
+    const t = setup()
+    t.store.setAssignments(t.raid.id, 'khalith', [{ label: 'Ralentit Khalith', characterIds: [t.kaelis.id, t.alicia.id] }], 'officer')
+    t.store.setAssignments(t.raid.id, 'amethrax', [{ label: 'Tank rond', characterIds: [t.bigout.id] }], 'officer')
+    const next = t.repo.createRaid({ title: 'Profondeurs semaine 2', instance: 'bd', startsAt: WEEK_2 })
+    t.repo.upsertSignup({ raidId: next.id, characterId: t.kaelis.id, status: 'tentative', source: 'web', force: true })
+    t.repo.upsertSignup({ raidId: next.id, characterId: t.alicia.id, status: 'absent', source: 'web', force: true })
+    // Bigout has not signed up yet.
+    expect(t.store.raidStrat(next.id).previous).toEqual({ raidId: t.raid.id, title: 'Profondeurs semaine 1', startsAt: WEEK_1 })
+    // The earlier raid has no earlier one.
+    expect(t.store.raidStrat(t.raid.id).previous).toBeNull()
+
+    const st = t.store.copyAssignments(next.id, t.raid.id, 'officer')
+    expect(st.assignments.find((a) => a.bossKey === 'khalith')).toMatchObject({
+      saved: true,
+      rows: [{ label: 'Ralentit Khalith', characterIds: [t.kaelis.id] }],
+    })
+    expect(st.assignments.find((a) => a.bossKey === 'amethrax')!.rows).toEqual([{ label: 'Tank rond', characterIds: [] }])
+    // Bosses without lines in the earlier raid keep their defaults.
+    expect(st.assignments.find((a) => a.bossKey === 'chillhowl')).toMatchObject({ saved: false })
+
+    const hyjal = t.repo.createRaid({ title: 'Hyjal', instance: 'hs', startsAt: WEEK_2 })
+    expect(() => t.store.copyAssignments(hyjal.id, t.raid.id, 'officer')).toThrow(/même instance/)
+    expect(() => t.store.copyAssignments(next.id, next.id, 'officer')).toThrow(/autre raid/)
+    const empty = t.repo.createRaid({ title: 'Profondeurs vide', instance: 'bd', startsAt: WEEK_1 })
+    expect(() => t.store.copyAssignments(next.id, empty.id, 'officer')).toThrow(/pas d’assignations/)
+  })
+
+  it('keeps notes rewritten by officers, and goes back to the default', () => {
+    const t = setup()
+    const note = t.store.setNote('bd', 'khalith', '- Kaelis ralentit Khalith\r\n  - relais : Bigout   \n\n', 'officer')
+    expect(note).toMatchObject({ section: 'khalith', custom: true, updatedBy: 'officer', text: '- Kaelis ralentit Khalith\n  - relais : Bigout' })
+    expect(note.defaultText).toBe(defaultNotes('bd', 'khalith'))
+    // Every raid of the instance shows it.
+    const other = t.repo.createRaid({ title: 'Profondeurs reroll', instance: 'bd', startsAt: WEEK_2 })
+    expect(t.store.raidStrat(other.id).notes.find((n) => n.section === 'khalith')).toMatchObject({ custom: true })
+
+    expect(t.store.setNote('bd', 'khalith', null, 'officer')).toMatchObject({ custom: false, text: defaultNotes('bd', 'khalith') })
+    expect(t.store.setNote('bd', 'general', '  ', 'officer')).toMatchObject({ custom: false })
+    // Saving the default text as it is keeps following the site's default.
+    expect(t.store.setNote('bd', 'amethrax', `${defaultNotes('bd', 'amethrax')}\n`, 'officer')).toMatchObject({ custom: false })
+    expect(t.repo.db.prepare('SELECT COUNT(*) AS n FROM strat_notes').get()).toEqual({ n: 0 })
+    // A boss without default notes can get some.
+    expect(t.store.setNote('bd', 'sonya-darkhallow', 'À voir en semaine 2', 'officer')).toMatchObject({
+      custom: true,
+      defaultText: '',
+    })
+
+    expect(() => t.store.setNote('bd', 'onyxia', 'x', 'officer')).toThrow(/Section inconnue/)
+    expect(() => t.store.setNote('nope', 'general', 'x', 'officer')).toThrow(/Pas de stratégie/)
+    expect(() => t.store.setNote('bd', 'general', 'x'.repeat(4001), 'officer')).toThrow(/trop long/)
+  })
+})
+
+describe('notes text', () => {
+  it('reads points and sub-points', () => {
+    expect(noteLines('- Priorité :\n  - Feu\n\t- Vent\n• Eau\n* Terre\n\n  - orphelin ?')).toEqual([
+      { text: 'Priorité :', depth: 0 },
+      { text: 'Feu', depth: 1 },
+      { text: 'Vent', depth: 1 },
+      { text: 'Eau', depth: 0 },
+      { text: 'Terre', depth: 0 },
+      { text: 'orphelin ?', depth: 1 },
+    ])
+    expect(noteLines('  - premier point indenté\nsans tiret')).toEqual([
+      { text: 'premier point indenté', depth: 0 },
+      { text: 'sans tiret', depth: 0 },
+    ])
+    expect(noteLines('-\n  \n')).toEqual([])
+  })
+
+  it('cleans what officers type without losing the indentation', () => {
+    expect(cleanNoteText('\n\n- a  \r\n  - b\t\r\n\n')).toBe('- a\n  - b')
+  })
+
+  it('has default notes in the editor’s format for every boss it knows', () => {
+    for (const boss of RAIDS.bd!.bosses.slice(0, 5)) {
+      const lines = noteLines(defaultNotes('bd', boss.key))
+      expect(lines.length, boss.key).toBeGreaterThan(3)
+      expect(cleanNoteText(defaultNotes('bd', boss.key))).toBe(defaultNotes('bd', boss.key))
+    }
+  })
+})
+
+describe('strategy routes', () => {
+  function app() {
+    const t = setup()
+    const bus = createBus()
+    const events: LiveEvent[] = []
+    bus.on((e) => events.push(e))
+    const config = { ...loadConfig({}), officerPassword: OFFICER, memberCode: null }
+    const auth = createAuth({ secret: 's3cret', officerPassword: OFFICER, memberCode: null })
+    const server = createApp({ config, repo: t.repo, bus, auth, discord: null, gear: null })
+    const call = async (method: string, path: string, body?: unknown, cookie?: string) => {
+      const res = await server.request(`/api${path}`, {
+        method,
+        headers: { 'Content-Type': 'application/json', ...(cookie ? { cookie } : {}) },
+        body: body === undefined ? undefined : JSON.stringify(body),
+      })
+      const text = await res.text()
+      return { status: res.status, body: text ? JSON.parse(text) : null, setCookie: res.headers.get('set-cookie') }
+    }
+    const login = async () => (await call('POST', '/login', { password: OFFICER })).setCookie?.split(';')[0] ?? ''
+    return { ...t, call, login, events }
+  }
+
+  it('let everyone read and only officers write', async () => {
+    const t = app()
+    const r = t.raid.id
+    const read = await t.call('GET', `/raids/${r}/strat`)
+    expect(read.status).toBe(200)
+    expect(read.body.notes[0].section).toBe('general')
+    const refused = [
+      await t.call('PUT', `/raids/${r}/strat/khalith`, { rows: [] }),
+      await t.call('POST', `/raids/${r}/strat/copy`, { fromRaidId: r }),
+      await t.call('PUT', '/strat/bd/khalith', { text: 'x' }),
+    ]
+    expect(refused.map((res) => res.status)).toEqual([403, 403, 403])
+    expect((await t.call('GET', '/raids/999/strat')).status).toBe(404)
+    expect(t.events).toEqual([])
+  })
+
+  it('save lines and notes, and tell open pages', async () => {
+    const t = app()
+    const officer = await t.login()
+    const r = t.raid.id
+    const saved = await t.call('PUT', `/raids/${r}/strat/khalith`, { rows: [{ label: 'Ralentit Khalith', characterIds: [t.kaelis.id] }] }, officer)
+    expect(saved.status).toBe(200)
+    expect(saved.body.assignments.find((a: { bossKey: string }) => a.bossKey === 'khalith').rows).toEqual([
+      { label: 'Ralentit Khalith', characterIds: [t.kaelis.id] },
+    ])
+    expect(t.events).toEqual([{ type: 'strat', raidId: r }])
+
+    const note = await t.call('PUT', '/strat/bd/khalith', { text: 'Kaelis ralentit Khalith' }, officer)
+    expect(note.status).toBe(200)
+    expect(note.body).toMatchObject({ custom: true, text: 'Kaelis ralentit Khalith' })
+    expect(t.events.at(-1)).toEqual({ type: 'strat-notes', instance: 'bd' })
+
+    const next = t.repo.createRaid({ title: 'Semaine 2', instance: 'bd', startsAt: WEEK_2 })
+    const copied = await t.call('POST', `/raids/${next.id}/strat/copy`, { fromRaidId: r }, officer)
+    expect(copied.status).toBe(200)
+    expect(t.events.at(-1)).toEqual({ type: 'strat', raidId: next.id })
+
+    const bad = [
+      await t.call('PUT', `/raids/${r}/strat/onyxia`, { rows: [] }, officer),
+      await t.call('PUT', `/raids/${r}/strat/khalith`, { rows: [{ label: 'x', characterIds: ['a'] }] }, officer),
+      await t.call('PUT', `/raids/${r}/strat/khalith`, {}, officer),
+      await t.call('PUT', '/strat/bd/onyxia', { text: 'x' }, officer),
+      await t.call('PUT', '/strat/other/general', { text: 'x' }, officer),
+      await t.call('POST', `/raids/${r}/strat/copy`, { fromRaidId: 'abc' }, officer),
+    ]
+    expect(bad.map((res) => res.status)).toEqual([404, 400, 400, 404, 404, 400])
+  })
+})

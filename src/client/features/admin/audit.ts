@@ -98,6 +98,12 @@ export const ACTION_LABELS: Record<string, string> = {
   'loot.add': 'a ajouté un objet au butin de',
   'loot.update': 'a corrigé le butin de',
   'loot.delete': 'a retiré un objet du butin de',
+  // Strat tab: who does what on each boss of a raid (details: the boss), and the notes of an
+  // instance, shared by all its raids (details: "Profondeurs · Améthrax").
+  'strat.assign': 'a modifié les assignations de',
+  'strat.reset': 'a remis les lignes par défaut d’un boss de',
+  'strat.copy': 'a repris des assignations d’un autre raid pour',
+  'strat.notes': 'a modifié les notes de strat',
 }
 
 /** Officers usually act on someone else's sign-up. */

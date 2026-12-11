@@ -380,3 +380,7 @@ export type LiveEvent =
   | { type: 'settings' }
   /** Loot of a raid changed (import, correction, item names and icons arriving from Wowhead). */
   | { type: 'loot'; raidId: number }
+  /** Who does what on the bosses of a raid changed. */
+  | { type: 'strat'; raidId: number }
+  /** Strategy notes of an instance changed: every raid of that instance shows them. */
+  | { type: 'strat-notes'; instance: string }

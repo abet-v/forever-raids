@@ -236,6 +236,30 @@ export const MIGRATIONS: Migration[] = [
   CREATE INDEX loot_reserves_session ON loot_reserves (session_id);
   `,
   },
+  // 4: strategy tab. Notes rewritten by officers, per instance and section ("general" or a boss
+  // key; without a row the site's default shows), and who does what on each boss of a raid
+  // (a JSON list of lines: label and character ids).
+  {
+    sql: `
+  CREATE TABLE strat_notes (
+    instance   TEXT NOT NULL,
+    section    TEXT NOT NULL,
+    text       TEXT NOT NULL,
+    updated_at TEXT NOT NULL,
+    updated_by TEXT NOT NULL,
+    PRIMARY KEY (instance, section)
+  );
+
+  CREATE TABLE raid_assignments (
+    raid_id    INTEGER NOT NULL REFERENCES raids (id) ON DELETE CASCADE,
+    boss_key   TEXT NOT NULL,
+    rows_json  TEXT NOT NULL,
+    updated_at TEXT NOT NULL,
+    updated_by TEXT NOT NULL,
+    PRIMARY KEY (raid_id, boss_key)
+  );
+  `,
+  },
 ]
 
 export type Db = DatabaseSync

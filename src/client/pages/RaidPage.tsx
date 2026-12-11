@@ -1,6 +1,6 @@
 // Raid page: header with the officer actions, then tabs kept in the URL:
-// /raids/:id (Inscriptions), /raids/:id/compo, /raids/:id/groupes, /raids/:id/bilan,
-// /raids/:id/butin.
+// /raids/:id (Inscriptions), /raids/:id/compo, /raids/:id/groupes, /raids/:id/strat,
+// /raids/:id/bilan, /raids/:id/butin.
 
 import { lazy, Suspense, useEffect } from 'react'
 import { Link, useLocation, useParams } from 'wouter'
@@ -16,17 +16,19 @@ import { isPresentStatus } from '../features/raid/roster.ts'
 import { raidPhase } from '../features/raid/schedule.ts'
 import { SignupTab } from '../features/raid/SignupTab.tsx'
 import { TabBoundary } from '../features/raid/TabBoundary.tsx'
-import { canSeeReport, resolveTab, tabHref, type RaidTab } from '../features/raid/tabs.ts'
+import { canSeeReport, hasStrat, resolveTab, tabHref, type RaidTab } from '../features/raid/tabs.ts'
 
 // The composition and group tabs carry their own heavier code (drag and drop): load on demand.
 const CompoTab = lazy(() => import('../features/raid/CompoTab.tsx').then((m) => ({ default: m.CompoTab })))
 const GroupsTab = lazy(() => import('../features/raid/GroupsTab.tsx').then((m) => ({ default: m.GroupsTab })))
 const RaidLootTab = lazy(() => import('../features/loot/RaidLootTab.tsx').then((m) => ({ default: m.RaidLootTab })))
+const StratTab = lazy(() => import('../features/strat/StratTab.tsx').then((m) => ({ default: m.StratTab })))
 
 const TAB_LABELS: Record<RaidTab, string> = {
   inscriptions: 'Inscriptions',
   compo: 'Compo',
   groupes: 'Groupes',
+  strat: 'Strat',
   bilan: 'Bilan',
   butin: 'Butin',
 }
@@ -100,7 +102,8 @@ function RaidView({ raid, tabParam }: { raid: RaidDetail; tabParam: string | und
   const hasLoot = !!loot.data && (loot.data.awards.length > 0 || loot.data.reserves.length > 0)
   // While the loot loads, a link to the loot tab waits for it instead of falling back.
   const lootVisible = officer || hasLoot || (tabParam === 'butin' && loot.isPending)
-  const tab = resolveTab(tabParam, reportVisible, lootVisible)
+  const stratVisible = hasStrat(raid)
+  const tab = resolveTab(tabParam, reportVisible, lootVisible, stratVisible)
   const present = raid.signups.filter((s) => isPresentStatus(s.status)).length
   const phase = raidPhase(raid)
   const fromHistory = phase === 'done' || phase === 'cancelled' || phase === 'unclosed'
@@ -135,6 +138,7 @@ function RaidView({ raid, tabParam }: { raid: RaidDetail; tabParam: string | und
     { key: 'compo', label: TAB_LABELS.compo },
     { key: 'groupes', label: TAB_LABELS.groupes },
   ]
+  if (stratVisible) items.push({ key: 'strat', label: TAB_LABELS.strat })
   if (reportVisible) items.push({ key: 'bilan', label: TAB_LABELS.bilan })
   if (lootVisible) items.push({ key: 'butin', label: TAB_LABELS.butin })
 
@@ -158,6 +162,7 @@ function RaidView({ raid, tabParam }: { raid: RaidDetail; tabParam: string | und
               {tab === 'inscriptions' && <SignupTab raid={raid} />}
               {tab === 'compo' && <CompoTab raid={raid} />}
               {tab === 'groupes' && <GroupsTab raid={raid} />}
+              {tab === 'strat' && <StratTab raid={raid} />}
               {tab === 'bilan' && <ReportTab raid={raid} />}
               {tab === 'butin' && <RaidLootTab raid={raid} />}
             </Suspense>

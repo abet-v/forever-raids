@@ -27,10 +27,12 @@ import { MAX_QUERY_LENGTH, MAX_SUGGESTIONS } from './gear/name-search.ts'
 import { normalizeName, parseFullName } from './names.ts'
 import { decodeLootCode } from './loot/code.ts'
 import { LootStore } from './loot/store.ts'
+import { StratStore } from './strat/store.ts'
 import type { Repo } from './repo.ts'
 import type { DiscordService, GearService } from './services.ts'
 import { ADDON_ZIP_PATH, OLD_ADDON_ZIP_PATH } from '../shared/addon.ts'
 import { LOOT_KINDS } from '../shared/loot.ts'
+import { STRAT_LIMITS } from '../shared/strat.ts'
 import {
   CLASS_KEYS,
   RAID_STATUSES,
@@ -105,6 +107,24 @@ const groupsSchema = z.object({
     )
     .max(200),
 })
+
+/** Who does what on a boss; null goes back to the default lines. Labels are cleaned by the store. */
+const assignmentsSchema = z.object({
+  rows: z
+    .array(
+      z.object({
+        label: z.string().max(STRAT_LIMITS.label * 2),
+        characterIds: z.array(id).max(STRAT_LIMITS.playersPerRow),
+      }),
+    )
+    .max(STRAT_LIMITS.rows)
+    .nullable(),
+})
+
+const stratCopySchema = z.object({ fromRaidId: id })
+
+/** A section of notes; null or empty goes back to the site's default. */
+const stratNoteSchema = z.object({ text: z.string().max(STRAT_LIMITS.notes * 2).nullable() })
 
 const newCharacterSchema = z.object({
   name: z.string().trim().min(2).max(50),
@@ -299,6 +319,7 @@ export function createApp(deps: AppDeps) {
 
   const emit = (e: LiveEvent) => bus.emit(e)
   const loot = new LootStore(repo, { timeZone: config.timezone })
+  const strat = new StratStore(repo)
   const lootItemsAskedAt = new Map<number, number>()
 
   app.onError((err, c) => {
@@ -548,6 +569,34 @@ export function createApp(deps: AppDeps) {
   })
 
   api.get('/raids/:id/audit', requireOfficer(), (c) => c.json(repo.listAudit({ raidId: param(c, 'id') })))
+
+  // ---- strategy: notes per boss, who does what -------------------------------
+
+  api.get('/raids/:id/strat', (c) => c.json(strat.raidStrat(param(c, 'id'))))
+
+  api.put('/raids/:id/strat/:boss', requireOfficer(), async (c) => {
+    const raidId = param(c, 'id')
+    const { rows } = await readJson(c, assignmentsSchema)
+    const res = strat.setAssignments(raidId, c.req.param('boss'), rows, actorOf(c))
+    emit({ type: 'strat', raidId })
+    return c.json(res)
+  })
+
+  api.post('/raids/:id/strat/copy', requireOfficer(), async (c) => {
+    const raidId = param(c, 'id')
+    const { fromRaidId } = await readJson(c, stratCopySchema)
+    const res = strat.copyAssignments(raidId, fromRaidId, actorOf(c))
+    emit({ type: 'strat', raidId })
+    return c.json(res)
+  })
+
+  api.put('/strat/:instance/:section', requireOfficer(), async (c) => {
+    const instance = c.req.param('instance')
+    const { text } = await readJson(c, stratNoteSchema)
+    const note = strat.setNote(instance, c.req.param('section'), text, actorOf(c))
+    emit({ type: 'strat-notes', instance })
+    return c.json(note)
+  })
 
   // ---- sign-ups --------------------------------------------------------------
 
