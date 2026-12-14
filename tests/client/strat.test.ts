@@ -7,7 +7,9 @@ import {
   presenceOf,
   roleHint,
   sameRows,
+  wingStart,
 } from '../../src/client/features/strat/strat.ts'
+import { RAIDS } from '../../src/shared/game/raids.ts'
 import type { RaidStrat } from '../../src/shared/strat.ts'
 import type { Character, ClassKey, Signup, SignupStatus, SpecKey } from '../../src/shared/types.ts'
 
@@ -32,6 +34,17 @@ describe('strat tab', () => {
     expect(hasStrat({ instance: 'nope' })).toBe(false)
     expect(resolveTab('strat', false)).toBe('strat')
     expect(resolveTab('strat', false, false, false)).toBe('inscriptions')
+  })
+
+  it('heads each Hyjal wing once, at its first boss', () => {
+    const bosses = RAIDS.hs!.bosses
+    const heads = bosses.map((b, i) => [b.key, wingStart(bosses, i)])
+    expect(heads.filter(([, wing]) => wing)).toEqual([
+      ['ancient-of-decay', 'Verdant Labyrinth (milieu)'],
+      ['anara-chillwind', 'Southern Peaks (droite)'],
+      ['old-gloomlurker', 'Undergrove'],
+    ])
+    expect(RAIDS.bd!.bosses.every((_, i) => wingStart(RAIDS.bd!.bosses, i) === null)).toBe(true)
   })
 
   it('says how an assigned player stands in the raid', () => {

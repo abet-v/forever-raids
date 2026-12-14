@@ -7,8 +7,8 @@ import { loadConfig } from '../../src/server/config.ts'
 import { createBus } from '../../src/server/events.ts'
 import { cleanNoteText, StratStore } from '../../src/server/strat/store.ts'
 import { RAIDS } from '../../src/shared/game/raids.ts'
-import { defaultNotes } from '../../src/shared/game/strats.ts'
-import { noteLines } from '../../src/shared/strat.ts'
+import { bossStrat, defaultNotes, STRATS } from '../../src/shared/game/strats.ts'
+import { noteLines, STRAT_LIMITS } from '../../src/shared/strat.ts'
 import type { LiveEvent } from '../../src/shared/types.ts'
 import { testRepo } from './fixtures/gear/helpers.ts'
 
@@ -48,6 +48,47 @@ describe('strategy store', () => {
     expect(st.assignments.find((a) => a.bossKey === 'sonya-darkhallow')!.rows).toEqual([])
     expect(st.characters).toEqual([])
     expect(st.previous).toBeNull()
+  })
+
+  it('follows the Hyjal guide: Bandalar, the three wings, then the staircase', () => {
+    const t = setup()
+    const hyjal = t.repo.createRaid({ title: 'Hyjal', instance: 'hs', startsAt: WEEK_2 })
+    const info = RAIDS.hs!
+    const order = info.bosses.map((b) => b.key)
+    expect(order).toEqual([
+      'bandalar',
+      'ancient-of-decay',
+      'time-lost-battalion',
+      'sylvestris-dusksong',
+      'anara-chillwind',
+      'elder-minderel',
+      'tracker-stillwind',
+      'old-gloomlurker',
+      'gharalis',
+      'kathris',
+      'council-of-thorns',
+      'nythus',
+      'the-wild-king',
+    ])
+    expect(info.bosses.map((b) => b.wing ?? null)).toEqual([
+      null,
+      ...Array<string>(3).fill('Verdant Labyrinth (milieu)'),
+      ...Array<string>(3).fill('Southern Peaks (droite)'),
+      ...Array<string>(3).fill('Undergrove'),
+      null,
+      null,
+      null,
+    ])
+    expect(info.gate).toMatchObject({ beforeBoss: 'council-of-thorns', short: 'Escalier : les 3 ailes finies' })
+
+    const st = t.store.raidStrat(hyjal.id)
+    expect(st.notes.map((n) => n.section)).toEqual(['general', ...order])
+    expect(st.notes.every((n) => n.text !== '' && !n.custom)).toBe(true)
+    expect(st.assignments.every((a) => a.rows.length > 0 && !a.saved)).toBe(true)
+    const council = bossStrat('hs', 'council-of-thorns')!
+    expect(council.tanks).toBe(4)
+    expect(council.tasks.filter((task) => task.role === 'tank')).toHaveLength(4)
+    expect(council.tasks).toContainEqual({ label: 'Tir tranquillisant sur Baelin', role: 'ranged' })
   })
 
   it('has no strategy for a free-form outing', () => {
@@ -197,10 +238,29 @@ describe('notes text', () => {
   })
 
   it('has default notes in the editor’s format for every boss it knows', () => {
-    for (const boss of RAIDS.bd!.bosses.slice(0, 5)) {
-      const lines = noteLines(defaultNotes('bd', boss.key))
-      expect(lines.length, boss.key).toBeGreaterThan(3)
-      expect(cleanNoteText(defaultNotes('bd', boss.key))).toBe(defaultNotes('bd', boss.key))
+    for (const [instance, bosses] of [
+      ['bd', RAIDS.bd!.bosses.slice(0, 5)],
+      ['hs', RAIDS.hs!.bosses],
+    ] as const) {
+      for (const boss of bosses) {
+        const lines = noteLines(defaultNotes(instance, boss.key))
+        expect(lines.length, boss.key).toBeGreaterThan(3)
+        expect(cleanNoteText(defaultNotes(instance, boss.key))).toBe(defaultNotes(instance, boss.key))
+      }
+    }
+  })
+
+  it('keeps every default within what officers may save', () => {
+    for (const [instance, info] of Object.entries(STRATS)) {
+      const keys = RAIDS[instance]!.bosses.map((b) => b.key)
+      expect(info.general.length, instance).toBeLessThanOrEqual(STRAT_LIMITS.notes)
+      for (const [key, boss] of Object.entries(info.bosses)) {
+        expect(keys, `${instance} ${key}`).toContain(key)
+        expect(boss.notes.length, key).toBeLessThanOrEqual(STRAT_LIMITS.notes)
+        expect(boss.tasks.length, key).toBeLessThanOrEqual(STRAT_LIMITS.rows)
+        for (const task of boss.tasks) expect(task.label.length, task.label).toBeLessThanOrEqual(STRAT_LIMITS.label)
+        expect(new Set(boss.tasks.map((task) => task.label)).size, key).toBe(boss.tasks.length)
+      }
     }
   })
 })

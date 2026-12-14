@@ -22,7 +22,7 @@ import {
 import type { RaidDetail } from '../../../shared/types.ts'
 import { LockIcon } from '../raid/icons.tsx'
 import { AssignmentEditor, NoteEditor } from './editors.tsx'
-import { PRESENCE_LABELS, playerSummary, presenceOf, type PlayerAssignments, type Presence } from './strat.ts'
+import { PRESENCE_LABELS, playerSummary, presenceOf, wingStart, type PlayerAssignments, type Presence } from './strat.ts'
 
 export function StratTab({ raid }: { raid: RaidDetail }) {
   const query = useRaidStrat(raid.id)
@@ -63,21 +63,25 @@ function StratView({ raid, strat }: { raid: RaidDetail; strat: RaidStrat }) {
 
       <WhoDoesWhat summary={playerSummary(strat, raid.signups, me)} me={me} officer={officer} />
 
-      {bosses.map((boss, i) => (
-        <Fragment key={boss.key}>
-          {info?.gate?.beforeBoss === boss.key && <GateNotice label={info.gate.label} />}
-          <BossCard
-            raid={raid}
-            strat={strat}
-            boss={boss}
-            no={i + 1}
-            note={notes.get(boss.key)}
-            assignments={lines.get(boss.key)}
-            killed={killed.has(boss.key)}
-            officer={officer}
-          />
-        </Fragment>
-      ))}
+      {bosses.map((boss, i) => {
+        const wing = wingStart(bosses, i)
+        return (
+          <Fragment key={boss.key}>
+            {info?.gate?.beforeBoss === boss.key && <Divider label={info.gate.label} locked />}
+            {wing && <Divider label={wing} />}
+            <BossCard
+              raid={raid}
+              strat={strat}
+              boss={boss}
+              no={i + 1}
+              note={notes.get(boss.key)}
+              assignments={lines.get(boss.key)}
+              killed={killed.has(boss.key)}
+              officer={officer}
+            />
+          </Fragment>
+        )
+      })}
     </div>
   )
 }
@@ -90,41 +94,46 @@ function BossOrder({ info, killed }: { info: RaidInfo | undefined; killed: Set<s
   return (
     <Card title="Ordre des boss" subtitle={`${pluralize(bosses.length, 'boss', 'boss')}, dans l’ordre où on les fait`}>
       <ol className="flex flex-col gap-1 text-sm">
-        {bosses.map((b, i) => (
-          <Fragment key={b.key}>
-            {info?.gate?.beforeBoss === b.key && (
-              <li className="my-1 flex items-center gap-2 border-y border-line py-1.5 text-xs text-ink-muted">
-                <LockIcon className="size-3.5 text-gold" />
-                Porte scellée
+        {bosses.map((b, i) => {
+          const wing = wingStart(bosses, i)
+          return (
+            <Fragment key={b.key}>
+              {info?.gate?.beforeBoss === b.key && (
+                <li className="my-1 flex items-center gap-2 border-y border-line py-1.5 text-xs text-ink-muted">
+                  <LockIcon className="size-3.5 shrink-0 text-gold" />
+                  {info.gate.short}
+                </li>
+              )}
+              {wing && <li className="mt-2 text-xs font-semibold tracking-wider text-ink-faint uppercase">{wing}</li>}
+              <li>
+                <a
+                  href={`#${bossAnchor(b.key)}`}
+                  className="flex items-center gap-2 rounded py-0.5 text-ink transition-colors hover:text-gold"
+                >
+                  <span className="w-5 shrink-0 text-right text-ink-faint tabular">{i + 1}.</span>
+                  <span className="min-w-0 truncate">{b.nameFr}</span>
+                  {killed.has(b.key) && (
+                    <Badge tone="ok" className="ml-auto">
+                      tué
+                    </Badge>
+                  )}
+                </a>
               </li>
-            )}
-            <li>
-              <a
-                href={`#${bossAnchor(b.key)}`}
-                className="flex items-center gap-2 rounded py-0.5 text-ink transition-colors hover:text-gold"
-              >
-                <span className="w-5 shrink-0 text-right text-ink-faint tabular">{i + 1}.</span>
-                <span className="min-w-0 truncate">{b.nameFr}</span>
-                {killed.has(b.key) && (
-                  <Badge tone="ok" className="ml-auto">
-                    tué
-                  </Badge>
-                )}
-              </a>
-            </li>
-          </Fragment>
-        ))}
+            </Fragment>
+          )
+        })}
       </ol>
     </Card>
   )
 }
 
-function GateNotice({ label }: { label: string }) {
+/** A line between boss cards: a way that stays shut (locked), or the start of a wing. */
+function Divider({ label, locked = false }: { label: string; locked?: boolean }) {
   return (
     <div className="flex items-center gap-3 text-sm text-ink-muted">
       <span aria-hidden="true" className="h-px flex-1 bg-line" />
       <span className="inline-flex max-w-prose items-center gap-2 text-center">
-        <LockIcon className="size-4 text-gold" />
+        {locked && <LockIcon className="size-4 shrink-0 text-gold" />}
         {label}
       </span>
       <span aria-hidden="true" className="h-px flex-1 bg-line" />
