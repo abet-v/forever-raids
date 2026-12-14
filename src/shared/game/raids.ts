@@ -3,8 +3,9 @@
 // 2026-12-09. Boss order is the order the site shows everywhere (strategy tab, report, loot).
 // The Barrow Deeps follow the kill order of Kesslive's week-1 video ("Week 1 Barrow Deeps easy
 // 5/8", entering from Winterspring); the three bosses behind its door keep the client's order.
-// Other raids follow the client's Legacy challenge: Forever has no dungeon journal and Hyjal
-// Summit's paths branch.
+// Hyjal Summit follows Jampanos's guide (<Progress>, video and Mobalytics guides of 2026-12-13):
+// Bandalar, then three wings the raid takes in any order, then the staircase to the last three.
+// Other raids follow the client's Legacy challenge: Forever has no dungeon journal.
 
 export interface BossInfo {
   key: string
@@ -12,6 +13,8 @@ export interface BossInfo {
   nameEn: string
   /** Final boss of the instance, when known. */
   final?: boolean
+  /** Part of the instance the boss is in, when its paths branch (Hyjal's wings). */
+  wing?: string
 }
 
 export interface RaidInfo {
@@ -33,9 +36,17 @@ export interface RaidInfo {
   roleTargets?: { tank: [number, number]; healer: [number, number] }
   /** Short French notes shown on the raid page. */
   notes?: string[]
-  /** A door that stays shut until the raid has something (a key, a reputation), before a boss. */
-  gate?: { beforeBoss: string; label: string }
+  /**
+   * A way that stays shut until the raid has done or got something (a key, a reputation, other
+   * bosses), before a boss: a few words for the boss order, a sentence for the strategy tab.
+   */
+  gate?: { beforeBoss: string; short: string; label: string }
 }
+
+// Hyjal's wings, under the names of the guides: the French client's names are not known yet.
+const VERDANT = 'Verdant Labyrinth (milieu)'
+const PEAKS = 'Southern Peaks (droite)'
+const UNDERGROVE = 'Undergrove'
 
 const LIST: RaidInfo[] = [
   {
@@ -54,6 +65,7 @@ const LIST: RaidInfo[] = [
     ],
     gate: {
       beforeBoss: 'dellynar-songwood',
+      short: 'Porte scellée',
       label: 'Porte scellée : Brooch of the Wardens (fragments des 5 premiers boss) et réputation avec Les Guetteurs',
     },
     bosses: [
@@ -78,20 +90,25 @@ const LIST: RaidInfo[] = [
     icon: 'spell_nature_natureguardian',
     roleTargets: { tank: [2, 3], healer: [4, 6] },
     notes: [
-      'Nouveau raid à 20 : un gardien ancien à l’entrée, puis plusieurs chemins au choix avant les derniers combats.',
-      'Ordre des boss non confirmé avant l’ouverture.',
+      'Raid à 20 : Bandalar à l’entrée, puis 3 ailes dans l’ordre qu’on veut. Quand les 3 ailes sont finies, un escalier s’ouvre sous la plateforme de l’entrée vers les 3 derniers boss.',
+      'Prenez un chasseur : le livre de Tir tranquillisant tombe dans le raid et sert au Conseil des Épines.',
     ],
+    gate: {
+      beforeBoss: 'council-of-thorns',
+      short: 'Escalier : les 3 ailes finies',
+      label: 'L’escalier sous la plateforme de l’entrée s’ouvre quand les 3 ailes sont finies',
+    },
     bosses: [
       { key: 'bandalar', nameFr: 'Bandalar', nameEn: 'Bandalar' },
-      { key: 'ancient-of-decay', nameFr: 'Ancien de la putréfaction', nameEn: 'Ancient of Decay' },
-      { key: 'time-lost-battalion', nameFr: 'Bataillon perdu dans le temps', nameEn: 'Time-Lost Battalion' },
-      { key: 'sylvestris-dusksong', nameFr: 'Sylvestris Chandelaube', nameEn: 'Sylvestris Dusksong' },
-      { key: 'old-gloomlurker', nameFr: 'Vieux Sombrerôdeur', nameEn: 'Old Gloomlurker' },
-      { key: 'gharalis', nameFr: 'Gharalis l’Abyssal', nameEn: 'Gharalis the Abyssal' },
-      { key: 'kathris', nameFr: 'Kathris la Hantée', nameEn: 'Kathris the Haunted' },
-      { key: 'anara-chillwind', nameFr: 'Anara Noroît', nameEn: 'Anara Chillwind' },
-      { key: 'elder-minderel', nameFr: 'Ancien Minderel', nameEn: 'Elder Minderel' },
-      { key: 'tracker-stillwind', nameFr: 'Pisteur Mortebrise', nameEn: 'Tracker Stillwind' },
+      { key: 'ancient-of-decay', nameFr: 'Ancien de la putréfaction', nameEn: 'Ancient of Decay', wing: VERDANT },
+      { key: 'time-lost-battalion', nameFr: 'Bataillon perdu dans le temps', nameEn: 'Time-Lost Battalion', wing: VERDANT },
+      { key: 'sylvestris-dusksong', nameFr: 'Sylvestris Chandelaube', nameEn: 'Sylvestris Dusksong', wing: VERDANT },
+      { key: 'anara-chillwind', nameFr: 'Anara Noroît', nameEn: 'Anara Chillwind', wing: PEAKS },
+      { key: 'elder-minderel', nameFr: 'Ancien Minderel', nameEn: 'Elder Minderel', wing: PEAKS },
+      { key: 'tracker-stillwind', nameFr: 'Pisteur Mortebrise', nameEn: 'Tracker Stillwind', wing: PEAKS },
+      { key: 'old-gloomlurker', nameFr: 'Vieux Sombrerôdeur', nameEn: 'Old Gloomlurker', wing: UNDERGROVE },
+      { key: 'gharalis', nameFr: 'Gharalis l’Abyssal', nameEn: 'Gharalis the Abyssal', wing: UNDERGROVE },
+      { key: 'kathris', nameFr: 'Kathris la Hantée', nameEn: 'Kathris the Haunted', wing: UNDERGROVE },
       { key: 'council-of-thorns', nameFr: 'Conseil des Épines', nameEn: 'Council of Thorns' },
       { key: 'nythus', nameFr: 'Nythus le Ligerêve', nameEn: 'Nythus the Dreambound' },
       { key: 'the-wild-king', nameFr: 'Le roi sauvage', nameEn: 'The Wild King', final: true },

@@ -1,11 +1,17 @@
 // Pure helpers of the strategy tab: who does what player by player, how an assigned player
 // stands in the raid, and the players offered when filling a line.
 
-import { RAIDS } from '../../../shared/game/raids.ts'
+import { RAIDS, type BossInfo } from '../../../shared/game/raids.ts'
 import { roleOf } from '../../../shared/game/specs.ts'
 import { defaultTasks } from '../../../shared/game/strats.ts'
 import type { AssignmentRow, RaidStrat, StratCharacter } from '../../../shared/strat.ts'
 import { PRESENT_STATUSES, ROLES, type Role, type Signup } from '../../../shared/types.ts'
+
+/** The wing that starts at this boss of the list (Hyjal's paths), or null. */
+export function wingStart(bosses: readonly BossInfo[], i: number): string | null {
+  const wing = bosses[i]?.wing
+  return wing && wing !== bosses[i - 1]?.wing ? wing : null
+}
 
 /** How an assigned player stands in this raid. */
 export type Presence = 'present' | 'tentative' | 'bench' | 'absent' | 'missing'
