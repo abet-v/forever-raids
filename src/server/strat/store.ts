@@ -2,9 +2,11 @@
 // who does what on each boss of a raid. Lives beside the Repo, on the same database and
 // transactions, like the loot store.
 //
-// Without a stored row, a note is the site's default (src/shared/game/strats.ts) and a boss
-// shows the default assignment lines, with nobody in them. Saving a note back to the default
-// text drops the row, so a later update of the default reaches it.
+// Without a stored row, a note is the site's default (src/shared/game/strats.ts). A boss
+// without lines saved for the raid shows those of the latest earlier raid of the same instance
+// that saved some for it, so the lines carry over from one raid to the next; with none, the
+// default lines, with nobody in them. Saving a note back to the default text drops the row, so
+// a later update of the default reaches it.
 
 import type { SQLInputValue } from 'node:sqlite'
 import { NotFoundError, ValidationError } from '../errors.ts'
@@ -21,12 +23,15 @@ import {
   type StratCharacter,
   type StratNote,
 } from '../../shared/strat.ts'
-import { PRESENT_STATUSES, type ClassKey, type Raid, type SignupStatus } from '../../shared/types.ts'
+import type { ClassKey, Raid } from '../../shared/types.ts'
 
 type Row = Record<string, SQLInputValue>
 
-/** Players kept on the lines copied from an earlier raid: those coming, or maybe coming. */
-const COPY_STATUSES: readonly SignupStatus[] = [...PRESENT_STATUSES, 'tentative']
+/** Lines saved for a boss in an earlier raid, that a later raid takes while it has none. */
+interface InheritedLines {
+  from: RaidStratRef
+  rows: AssignmentRow[]
+}
 
 const nowIso = (): string => new Date().toISOString()
 
@@ -122,16 +127,29 @@ export class StratStore {
     }))
   }
 
-  /** Latest raid of the same instance, before this one, with saved lines. */
-  private previous(raid: Raid): RaidStratRef | null {
-    const row = this.get(
-      `SELECT r.id, r.title, r.starts_at FROM raids r
-       WHERE r.instance = $instance AND r.id != $id AND r.starts_at <= $starts
-         AND EXISTS (SELECT 1 FROM raid_assignments a WHERE a.raid_id = r.id)
-       ORDER BY r.starts_at DESC, r.id DESC LIMIT 1`,
-      { instance: raid.instance, id: raid.id, starts: raid.startsAt },
+  /**
+   * Per boss, the lines of the latest raid of the same instance that started before this one and
+   * saved lines for that boss. Two raids at the same hour (two groups the same night) don't
+   * take each other's lines.
+   */
+  private inherited(raid: Raid): Map<string, InheritedLines> {
+    const out = new Map<string, InheritedLines>()
+    const rows = this.all(
+      `SELECT a.boss_key, a.rows_json, r.id, r.title, r.starts_at FROM raid_assignments a
+       JOIN raids r ON r.id = a.raid_id
+       WHERE r.instance = $instance AND r.starts_at < $starts
+       ORDER BY r.starts_at DESC, r.id DESC`,
+      { instance: raid.instance, starts: raid.startsAt },
     )
-    return row ? { raidId: Number(row.id), title: String(row.title), startsAt: String(row.starts_at) } : null
+    for (const row of rows) {
+      const key = String(row.boss_key)
+      if (out.has(key)) continue
+      out.set(key, {
+        from: { raidId: Number(row.id), title: String(row.title), startsAt: String(row.starts_at) },
+        rows: parseRows(row.rows_json),
+      })
+    }
+    return out
   }
 
   /** The strategy tab of a raid. */
@@ -141,17 +159,23 @@ export class StratStore {
     const stored = new Map(
       this.all('SELECT * FROM raid_assignments WHERE raid_id = $raid', { raid: raidId }).map((r) => [String(r.boss_key), r]),
     )
-    const lines = bosses.map((b) => {
+    const inherited = this.inherited(raid)
+    const lines = bosses.map((b): BossAssignments => {
       const row = stored.get(b.key)
-      return row
-        ? { bossKey: b.key, rows: parseRows(row.rows_json), saved: true, updatedAt: s(row.updated_at), updatedBy: s(row.updated_by) }
-        : {
-            bossKey: b.key,
-            rows: defaultTasks(raid.instance, b.key).map((t) => ({ label: t.label, characterIds: [] })),
-            saved: false,
-            updatedAt: null,
-            updatedBy: null,
-          }
+      const earlier = inherited.get(b.key)
+      const from = earlier?.from ?? null
+      if (row) {
+        const own = { rows: parseRows(row.rows_json), updatedAt: s(row.updated_at), updatedBy: s(row.updated_by) }
+        return { bossKey: b.key, ...own, saved: true, from }
+      }
+      return {
+        bossKey: b.key,
+        rows: earlier?.rows ?? defaultTasks(raid.instance, b.key).map((t) => ({ label: t.label, characterIds: [] })),
+        saved: false,
+        from,
+        updatedAt: null,
+        updatedBy: null,
+      }
     })
     const characters = this.characters([...new Set(lines.flatMap((a) => a.rows.flatMap((r) => r.characterIds)))])
     // A character deleted since leaves its lines.
@@ -160,14 +184,7 @@ export class StratStore {
       ...a,
       rows: a.rows.map((r) => ({ label: r.label, characterIds: r.characterIds.filter((id) => known.has(id)) })),
     }))
-    return {
-      raidId,
-      instance: raid.instance,
-      notes: this.notes(raid.instance),
-      assignments,
-      characters,
-      previous: this.previous(raid),
-    }
+    return { raidId, instance: raid.instance, notes: this.notes(raid.instance), assignments, characters }
   }
 
   /** Lines as an officer sent them: trimmed, empty ones dropped, players known and not repeated. */
@@ -189,7 +206,11 @@ export class StratStore {
     return out
   }
 
-  /** Saves who does what on a boss of a raid; null goes back to the default lines. */
+  /**
+   * Saves who does what on a boss of a raid, for this raid only (later raids take these lines
+   * while they have none of their own). null drops them: the boss goes back to the lines of an
+   * earlier raid, else to the default ones.
+   */
   setAssignments(raidId: number, bossKey: string, rows: readonly AssignmentRow[] | null, actor: string): RaidStrat {
     return this.repo.tx(() => {
       const raid = this.repo.requireRaid(raidId)
@@ -211,46 +232,6 @@ export class StratStore {
       const players = new Set(clean.flatMap((r) => r.characterIds)).size
       this.repo.audit(actor, 'strat.assign', { raidId, details: `${boss.nameFr} : ${clean.length} lignes, ${players} joueurs` })
       return this.raidStrat(raidId)
-    })
-  }
-
-  /**
-   * Starts a raid from the lines of an earlier raid of the same instance: every boss gets that
-   * raid's lines, with only the players signed up here (coming or maybe coming). Lines saved
-   * here before are replaced.
-   */
-  copyAssignments(raidId: number, fromRaidId: number, actor: string): RaidStrat {
-    return this.repo.tx(() => {
-      const raid = this.repo.requireRaid(raidId)
-      const from = this.repo.requireRaid(fromRaidId)
-      if (from.id === raid.id) throw new ValidationError('Choisis un autre raid')
-      if (from.instance !== raid.instance) throw new ValidationError('Ce raid n’est pas dans la même instance')
-      const source = this.all('SELECT boss_key, rows_json FROM raid_assignments WHERE raid_id = $raid', { raid: from.id })
-      if (source.length === 0) throw new ValidationError('Ce raid n’a pas d’assignations à reprendre')
-      const keep = new Set(
-        this.repo
-          .listSignups(raid.id)
-          .filter((su) => COPY_STATUSES.includes(su.status))
-          .map((su) => su.characterId),
-      )
-      const bossKeys = new Set((RAIDS[raid.instance]?.bosses ?? []).map((b) => b.key))
-      this.run('DELETE FROM raid_assignments WHERE raid_id = $raid', { raid: raid.id })
-      const at = nowIso()
-      for (const r of source) {
-        const key = String(r.boss_key)
-        if (!bossKeys.has(key)) continue
-        const rows = parseRows(r.rows_json).map((row) => ({
-          label: row.label,
-          characterIds: row.characterIds.filter((id) => keep.has(id)),
-        }))
-        this.run(
-          `INSERT INTO raid_assignments (raid_id, boss_key, rows_json, updated_at, updated_by)
-           VALUES ($raid, $boss, $rows, $at, $by)`,
-          { raid: raid.id, boss: key, rows: JSON.stringify(rows), at, by: actor },
-        )
-      }
-      this.repo.audit(actor, 'strat.copy', { raidId, details: `depuis « ${from.title} » (raid ${from.id})` })
-      return this.raidStrat(raid.id)
     })
   }
 

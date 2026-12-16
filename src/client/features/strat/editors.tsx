@@ -108,6 +108,15 @@ export function AssignmentEditor({
     })
   }
 
+  // Dropping this raid's lines brings back those of an earlier raid, else the default ones.
+  const reset = assignments.from
+    ? {
+        label: 'Lignes du raid précédent',
+        done: 'Lignes du raid précédent rétablies',
+        title: `Celles de « ${assignments.from.title} »`,
+      }
+    : { label: 'Lignes par défaut', done: 'Lignes par défaut rétablies', title: undefined }
+
   const submit = (e: FormEvent) => {
     e.preventDefault()
     const value = rows.map(({ label, characterIds }) => ({ label, characterIds }))
@@ -205,8 +214,14 @@ export function AssignmentEditor({
       <ErrorBox error={save.error} />
       <div className="flex flex-wrap items-center justify-end gap-2">
         {assignments.saved && (
-          <Button variant="ghost" size="sm" onClick={() => send(null, 'Lignes par défaut rétablies')} disabled={save.isPending}>
-            Lignes par défaut
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => send(null, reset.done)}
+            disabled={save.isPending}
+            title={reset.title}
+          >
+            {reset.label}
           </Button>
         )}
         <Button variant="ghost" size="sm" onClick={onDone}>
