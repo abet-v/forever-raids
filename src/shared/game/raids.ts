@@ -15,6 +15,11 @@ export interface BossInfo {
   final?: boolean
   /** Part of the instance the boss is in, when its paths branch (Hyjal's wings). */
   wing?: string
+  /**
+   * Other names the game gives the fight, in French and English: the encounter's name (what
+   * the add-on records at the kill) when it is not the boss's.
+   */
+  aliases?: string[]
 }
 
 export interface RaidInfo {
@@ -75,7 +80,13 @@ const LIST: RaidInfo[] = [
       { key: 'well-of-sorrow', nameFr: 'Puits du chagrin', nameEn: 'Well of Sorrow' },
       { key: 'khalith', nameFr: 'Khalith la Tisseffroi', nameEn: 'Khalith the Dreadspinner' },
       { key: 'dellynar-songwood', nameFr: 'Del’lynar Chantebois', nameEn: "Del'lynar Songwood" },
-      { key: 'ravus-and-darlissa', nameFr: 'Ravus et Darlissa', nameEn: 'Ravus and Darlissa' },
+      {
+        key: 'ravus-and-darlissa',
+        nameFr: 'Ravus et Darlissa',
+        nameEn: 'Ravus and Darlissa',
+        // DungeonEncounter 3485 (build 1.60.1.71427).
+        aliases: ['Tourment des Sayaads', 'Torment of the Sayaad'],
+      },
       { key: 'sonya-darkhallow', nameFr: 'Sonya Sanctombre', nameEn: 'Sonya Darkhallow', final: true },
     ],
   },

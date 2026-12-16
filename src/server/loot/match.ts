@@ -101,12 +101,12 @@ export function normalizeLabel(raw: string): string {
     .trim()
 }
 
-/** The boss of the instance this in-game name stands for (French or English name), or null. */
+/** The boss of the instance this in-game name stands for (French or English name, or the encounter's), or null. */
 export function matchBoss(instance: string, rawName: string | null | undefined): BossInfo | null {
   const bosses = RAIDS[instance]?.bosses ?? []
   const name = normalizeLabel(rawName ?? '')
   if (!name || bosses.length === 0) return null
-  const labels = (b: BossInfo) => [normalizeLabel(b.nameFr), normalizeLabel(b.nameEn)]
+  const labels = (b: BossInfo) => [b.nameFr, b.nameEn, ...(b.aliases ?? [])].map(normalizeLabel)
   const exact = bosses.find((b) => labels(b).includes(name))
   if (exact) return exact
   // "Ravus and Darlissa" for "Ravus et Darlissa", "Onyxia" for "Onyxia la Noire"...: one name

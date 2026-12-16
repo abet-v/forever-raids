@@ -103,6 +103,9 @@ describe('matchBoss', () => {
     expect(matchBoss('mc', "golemagg l'incinerateur")?.key).toBe('golemagg')
     expect(matchBoss('bd', "Del'lynar Songwood")?.key).toBe('dellynar-songwood')
     expect(matchBoss('bd', 'Ravus & Darlissa')?.key).toBe('ravus-and-darlissa')
+    // The encounter's own name, which the add-on records at the kill.
+    expect(matchBoss('bd', 'Tourment des Sayaads')?.key).toBe('ravus-and-darlissa')
+    expect(matchBoss('bd', 'Torment of the Sayaad')?.key).toBe('ravus-and-darlissa')
   })
 
   it('accepts a shorter or longer name when a single boss fits', () => {
