@@ -33,7 +33,17 @@ describe('strategy store', () => {
     const t = setup()
     const st = t.store.raidStrat(t.raid.id)
     const order = RAIDS.bd!.bosses.map((b) => b.key)
-    expect(order.slice(0, 5)).toEqual(['chillhowl', 'elder-tangleclaw', 'amethrax', 'well-of-sorrow', 'khalith'])
+    expect(order).toEqual([
+      'chillhowl',
+      'elder-tangleclaw',
+      'amethrax',
+      'well-of-sorrow',
+      'khalith',
+      'ravus-and-darlissa',
+      'dellynar-songwood',
+      'sonya-darkhallow',
+    ])
+    expect(RAIDS.bd!.gate).toMatchObject({ beforeBoss: 'ravus-and-darlissa' })
     expect(st.notes.map((n) => n.section)).toEqual(['general', ...order])
     expect(st.notes.every((n) => !n.custom)).toBe(true)
     expect(st.notes[0]!.text).toContain('Berceau-de-l’Hiver')
@@ -44,8 +54,9 @@ describe('strategy store', () => {
       { label: 'Tank rond', characterIds: [] },
       { label: 'Tank carré', characterIds: [] },
     ])
-    // Bosses nobody has seen yet start empty.
-    expect(st.assignments.find((a) => a.bossKey === 'sonya-darkhallow')!.rows).toEqual([])
+    // Every boss has default lines, the three behind the door included.
+    expect(st.assignments.every((a) => a.rows.length > 0)).toBe(true)
+    expect(st.notes.every((n) => n.text !== '')).toBe(true)
     expect(st.characters).toEqual([])
     expect(st.assignments.every((a) => a.from === null)).toBe(true)
   })
@@ -234,7 +245,7 @@ describe('strategy store', () => {
     expect(t.store.setNote('bd', 'amethrax', `${defaultNotes('bd', 'amethrax')}\n`, 'officer')).toMatchObject({ custom: false })
     expect(t.repo.db.prepare('SELECT COUNT(*) AS n FROM strat_notes').get()).toEqual({ n: 0 })
     // A boss without default notes can get some.
-    expect(t.store.setNote('bd', 'sonya-darkhallow', 'À voir en semaine 2', 'officer')).toMatchObject({
+    expect(t.store.setNote('ony', 'onyxia', 'À voir en semaine 2', 'officer')).toMatchObject({
       custom: true,
       defaultText: '',
     })
@@ -268,7 +279,7 @@ describe('notes text', () => {
 
   it('has default notes in the editor’s format for every boss it knows', () => {
     for (const [instance, bosses] of [
-      ['bd', RAIDS.bd!.bosses.slice(0, 5)],
+      ['bd', RAIDS.bd!.bosses],
       ['hs', RAIDS.hs!.bosses],
     ] as const) {
       for (const boss of bosses) {

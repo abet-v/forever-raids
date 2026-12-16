@@ -2,7 +2,8 @@
 // 1.60.1.71139, Icy Veins). Sizes are fixed: no flex, no Heroic. The first tier opened on
 // 2026-12-09. Boss order is the order the site shows everywhere (strategy tab, report, loot).
 // The Barrow Deeps follow the kill order of Kesslive's week-1 video ("Week 1 Barrow Deeps easy
-// 5/8", entering from Winterspring); the three bosses behind its door keep the client's order.
+// 5/8", entering from Winterspring), then his guide to the three bosses behind the door ("Barrow
+// Deeps Last 3 Raid Guide/Commentary"): Ravus and Darlissa, Del'lynar, then Sonya.
 // Hyjal Summit follows Jampanos's guide (<Progress>, video and Mobalytics guides of 2026-12-13):
 // Bandalar, then three wings the raid takes in any order, then the staircase to the last three.
 // Other raids follow the client's Legacy challenge: Forever has no dungeon journal.
@@ -69,7 +70,7 @@ const LIST: RaidInfo[] = [
       'Les 3 derniers boss sont derrière une porte : il faut la Brooch of the Wardens (fragments des 5 premiers boss) et de la réputation avec Les Guetteurs.',
     ],
     gate: {
-      beforeBoss: 'dellynar-songwood',
+      beforeBoss: 'ravus-and-darlissa',
       short: 'Porte scellée',
       label: 'Porte scellée : Brooch of the Wardens (fragments des 5 premiers boss) et réputation avec Les Guetteurs',
     },
@@ -79,7 +80,6 @@ const LIST: RaidInfo[] = [
       { key: 'amethrax', nameFr: 'Améthrax', nameEn: 'Amethrax' },
       { key: 'well-of-sorrow', nameFr: 'Puits du chagrin', nameEn: 'Well of Sorrow' },
       { key: 'khalith', nameFr: 'Khalith la Tisseffroi', nameEn: 'Khalith the Dreadspinner' },
-      { key: 'dellynar-songwood', nameFr: 'Del’lynar Chantebois', nameEn: "Del'lynar Songwood" },
       {
         key: 'ravus-and-darlissa',
         nameFr: 'Ravus et Darlissa',
@@ -87,6 +87,7 @@ const LIST: RaidInfo[] = [
         // DungeonEncounter 3485 (build 1.60.1.71427).
         aliases: ['Tourment des Sayaads', 'Torment of the Sayaad'],
       },
+      { key: 'dellynar-songwood', nameFr: 'Del’lynar Chantebois', nameEn: "Del'lynar Songwood" },
       { key: 'sonya-darkhallow', nameFr: 'Sonya Sanctombre', nameEn: 'Sonya Darkhallow', final: true },
     ],
   },

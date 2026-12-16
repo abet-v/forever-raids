@@ -9,6 +9,11 @@
 // (https://youtu.be/h7NFumzqjhs, 2026-12-10): five bosses killed in week 1, the last three
 // were behind the door. Spell names stay in English when the French client data did not have
 // them yet (build 1.60.1.71139); class spells and potions use their French names.
+// The three behind the door come from his "Barrow Deeps Last 3 Raid Guide/Commentary"
+// (https://youtu.be/e_F6LZ54XaI, 2026-12-16; he had not killed Sonya yet), checked against
+// the first kills on Warcraft Logs that day: spell names from SpellName (frFR, build
+// 1.60.1.71427), and the logs win where they disagree with the video (the bombs are Shadow,
+// three players are enough on the orb, the ghosts shoot the closest player).
 //
 // Hyjal Summit comes from Jampanos's guide for <Progress>: the video "Hyjal Summit COMPLETE
 // Raid Guide" (https://youtu.be/de8iFcsMWbM) and the written guides linked from it
@@ -42,7 +47,7 @@ export interface RaidStratInfo {
 
 const LIST: Record<string, RaidStratInfo> = {
   bd: {
-    source: 'Vidéo de Kesslive, semaine 1 (5 boss sur 8)',
+    source: 'Vidéos de Kesslive : semaine 1, puis les 3 derniers boss',
     general: `- Entrer par Berceau-de-l’Hiver (ruines de Kel’Theril, 51,47). Par Hyjal, le premier boss est le Puits du chagrin, le plus dur du raid.
 - La grotte de Berceau-de-l’Hiver, avant l’entrée, a des mobs plus costauds que ceux du raid.
 - Les 3 derniers boss sont derrière une porte : il faut la Brooch of the Wardens (fragments lâchés par les 5 premiers boss) et de la réputation avec Les Guetteurs. En semaine 1, il manquait environ 400 points de réputation à Kess.
@@ -128,6 +133,84 @@ const LIST: Record<string, RaidStratInfo> = {
           { label: 'Ralentit Khalith' },
           { label: 'Ralentit Khalith (relais)' },
           { label: 'Dissipe le poison' },
+        ],
+      },
+      'ravus-and-darlissa': {
+        tanks: 2,
+        notes: `- En jeu, la rencontre s’appelle Tourment des Sayaads.
+- Avant, dans la prison, 2 mini-boss :
+  - Oghma (centaure) : sortir tout de suite de son Ouragan (zone de Nature qui ralentit). Interrompre Tranquillité, son soin.
+  - Ze’flaera (dragon féérique) : Transfert sur un joueur puis Escapade arcanique, des dégâts autour d’elle et 6 s de silence. Ses Éclairs des arcanes s’empilent sur le tank (+10 % de dégâts des Arcanes subis par stack).
+  - Les statues de hiboux du trash fixent un rayon sur un joueur (Marque du corbeau) : il l’emmène loin du groupe. Sonya fait pareil.
+- Combat de placement à 2 tanks. Ils tapent fort sur les tanks (Capture) : cap de défense si possible.
+- 3 soigneurs : Kess l’a tué du premier coup en passant à 3.
+- Ils partagent leurs PV (Asservissement éternel) : on tape l’un ou l’autre, pas besoin d’équilibrer.
+- Les deux boss loin l’un de l’autre, un de chaque côté de la salle. Trop proches (une dizaine de mètres), ils deviennent rouges : Ivre d’amour, +50 % de vitesse d’attaque, c’est le wipe.
+- Les tirer vers le fond de la salle, puis remonter petit à petit pour garder de la place.
+- Perte et fracas : un joueur par boss toutes les 30 s (grosse boule rose). Il court au fond, à plus de 15 m de tout le monde : ça explose au bout de 5 s et laisse une flaque d’Ombre pour tout le combat. Ça peut tomber sur un tank.
+- Attirance primitive : chaque boss attire un joueur toutes les 41 s, le plus loin de lui d’après Kess. S’il atteint son boss, il meurt.
+  - On le libère en le descendant à 50 % de vie. Stun, ralentissement, peur, cécité, pièges. Pas de DoT dessus.
+  - Placement : le 3e soigneur le plus loin de Ravus, le démoniste le plus loin de Darlissa. Jamais un tank ni les 2 autres soigneurs (un tank attiré, c’est le wipe).
+  - Chasseur : pièges là où les deux attirés se croisent. Aussi Totem de lien terrestre, Choc martial. Bénédiction de liberté après un piège si l’attiré prend une bombe.
+  - Le tank peut aussi reculer son boss pour gagner du temps.
+  - Après chaque pose de bombes, le joueur le plus loin change : on se replace.
+- Nova de passion : 2 s d’incantation, de l’Ombre sur tout le raid, environ toutes les 20 s pour chaque boss.
+- Presque tout est en Ombre : Protection contre l’Ombre, Aura de résistance à l’Ombre.
+- 2 objets, dont du set.`,
+        tasks: [
+          { label: 'Tank Ravus', role: 'tank' },
+          { label: 'Tank Darlissa', role: 'tank' },
+          { label: 'Le plus loin de Ravus, pour être attiré (3e soigneur)', role: 'healer' },
+          { label: 'Le plus loin de Darlissa, pour être attiré (démoniste)', role: 'ranged' },
+          { label: 'Pièges et CC là où les attirés se croisent', role: 'ranged' },
+          { label: 'Aura de résistance à l’Ombre' },
+        ],
+      },
+      'dellynar-songwood': {
+        tanks: 2,
+        notes: `- Le plus simple de la prison : on danse, et on fait 2 groupes avec chacun un tank.
+- Au pull, 4 images apparaissent et se téléportent sur des joueurs : Cascade des arcanes pendant 24 s, à 8 m autour d’elles. On s’en éloigne. On ne peut pas les taper.
+- Orbe arcanique, la seule vraie mécanique : elle part vers le tank et explose sur lui, avec des dégâts sur tout le raid.
+  - Chaque joueur qu’elle traverse l’affaiblit : 3 joueurs suffisent pour le minimum, mettez-en 4.
+  - Le groupe du tank se place entre le boss et lui. Le tank recule un peu pour que l’orbe traverse le groupe avant de le toucher.
+  - Vulnérabilité aux arcanes : +500 % de dégâts de l’orbe pendant 30 s pour ceux qu’elle a touchés. Les groupes alternent : groupe 1 avec le tank 1, groupe 2 avec le tank 2, et swap des tanks à chaque orbe.
+  - Le groupe suivant attend déjà sur sa marque (rond et carré chez Kess).
+- Après chaque 2e orbe, Avancée inexorable : le boss part contre un mur et la salle se remplit d’explosions pendant 8 s. Tout le monde court au mur d’en face.
+- Puis les images reviennent sur le raid : on se déplace tous ensemble du même côté (Kess : à droite), pour que personne ne se fasse couper. On ne reste pas dans les flaques (Mana débordant).
+- Tempête runique : un joueur prend un gros DoT pendant 12 s, qui touche aussi tout le monde à 5 m de lui. Il s’écarte, on le soigne en priorité.
+- Vers 9 % : Arrêt du temps (tout le raid assommé), il ouvre un portail et s’en va. C’est la fin du combat.`,
+        tasks: [
+          { label: 'Tank 1 (orbes du groupe 1)', role: 'tank' },
+          { label: 'Tank 2 (orbes du groupe 2)', role: 'tank' },
+          { label: 'Prennent l’orbe avec le tank 1 (3 ou 4 joueurs)' },
+          { label: 'Prennent l’orbe avec le tank 2 (3 ou 4 joueurs)' },
+          { label: 'Annonce les orbes et le mur' },
+        ],
+      },
+      'sonya-darkhallow': {
+        tanks: 2,
+        notes: `- Kess ne l’a pas tuée : ses essais, croisés avec les premiers kills (environ 5 min).
+- Distants écartés sur le bord de la salle, mêlées sur le boss, tanks vers le bord.
+- Coup de pied énergique sur le tank, puis Attaque d’ombre : −95 % d’armure et des dégâts d’Ombre pendant 14 s. Swap à chaque fois, sinon le tank meurt. Elle peut être esquivée ou bloquée.
+- Transfert puis Éventail de couteaux : des dégâts autour d’elle et un saignement de 15 s. Rester écartés.
+- À 75 %, 50 % et 25 % : Ombres enveloppantes, le noir pendant 22 s.
+  - Tout le monde collé au même endroit, loin des piliers et des murs.
+  - Ses pièges se voient mal au début, avant que la rune s’allume. Ils immobilisent : avec le Barrage d’ombre qui suit, c’est la mort.
+  - Dans le noir, tout le monde prend des dégâts (Ombres croissantes) : on soigne en continu.
+  - Barrage d’ombre, 3 fois : elle se téléporte dans le groupe et incante 3 s. On avance tout de suite le long du bord, puis on s’arrête. L’explosion et la flaque derrière tuent : pas un GCD de trop.
+- Après le 1er noir, les statues de hiboux fixent un rayon sur un joueur (Marque du corbeau), environ toutes les 25 s. Il l’emmène loin du raid sans passer sur les autres. Après le 2e noir : 2 rayons.
+- Vers 20 %, après le 3e noir : l’Avatar de la vengeance arrive. On joue au centre de la salle, toujours écartés.
+  - Tant qu’il vit, Sonya ne prend presque rien (−99 %) : tout le monde sur l’Avatar.
+  - Il frappe fort en Ombre et se stun : stuns en chaîne pour soulager les tanks. Les swaps sur Sonya continuent.
+  - Ses esprits violets (on ne peut pas les taper) tirent des Sphères d’ombre sur le joueur le plus proche, souvent le tank de l’Avatar. Les autres restent loin d’eux.
+  - Avatar mort : Assimiler, Sonya est assommée 10 s et prend +15 % de dégâts. Tous les CD.
+- Beaucoup d’Ombre : Protection contre l’Ombre, Aura de résistance à l’Ombre.
+- Rez buggé dans sa salle (en combat en permanence, cibles invalides) : descendre l’escalier et sortir de la salle pour rez, boire et rebuff.`,
+        tasks: [
+          { label: 'Tank 1', role: 'tank' },
+          { label: 'Tank 2 (swap à chaque Attaque d’ombre)', role: 'tank' },
+          { label: 'Stuns sur l’Avatar' },
+          { label: 'Aura de résistance à l’Ombre' },
         ],
       },
     },
