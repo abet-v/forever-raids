@@ -1,6 +1,7 @@
 // Strategy tab of a raid: notes per boss (what not to forget) and who does what on each boss.
-// Notes belong to an instance (every raid of the Barrow Deeps shows the same ones); the
-// assignment lines belong to one raid. Shared by the server and the client.
+// Notes belong to an instance (every raid of the Barrow Deeps shows the same ones). Assignment
+// lines are saved per raid, and a raid without lines for a boss takes those of the latest
+// earlier raid of the same instance. Shared by the server and the client.
 
 import type { Character } from './types.ts'
 
@@ -40,8 +41,13 @@ export interface StratNote {
 export interface BossAssignments {
   bossKey: string
   rows: AssignmentRow[]
-  /** Saved for this raid; false means the default lines, with nobody in them yet. */
+  /** Saved for this raid; false means the lines of `from`, else the default ones with nobody. */
   saved: boolean
+  /**
+   * Latest raid of the same instance, started before this one, with lines saved for this boss:
+   * the lines shown while this raid has none of its own, and the ones a reset goes back to.
+   */
+  from: RaidStratRef | null
   updatedAt: string | null
   updatedBy: string | null
 }
@@ -63,8 +69,6 @@ export interface RaidStrat {
   assignments: BossAssignments[]
   /** Every character named in the lines (some may not be signed up to this raid). */
   characters: StratCharacter[]
-  /** Latest earlier raid of the same instance with saved lines, to start from its lines. */
-  previous: RaidStratRef | null
 }
 
 export interface NoteLine {

@@ -257,11 +257,9 @@ export const api = {
   lootOverview: () => request<LootOverview>('GET', '/loot'),
 
   raidStrat: (raidId: number) => request<RaidStrat>('GET', `/raids/${raidId}/strat`),
-  /** Who does what on a boss; null goes back to the default lines. */
+  /** Who does what on a boss, for this raid; null goes back to an earlier raid's lines or the default ones. */
   setAssignments: (raidId: number, bossKey: string, rows: AssignmentRow[] | null) =>
     request<RaidStrat>('PUT', `/raids/${raidId}/strat/${encodeURIComponent(bossKey)}`, { rows }),
-  copyAssignments: (raidId: number, fromRaidId: number) =>
-    request<RaidStrat>('POST', `/raids/${raidId}/strat/copy`, { fromRaidId }),
   /** Notes of a section of an instance; null goes back to the site's default. */
   setStratNote: (instance: string, section: string, text: string | null) =>
     request<StratNote>('PUT', `/strat/${encodeURIComponent(instance)}/${encodeURIComponent(section)}`, { text }),
@@ -509,7 +507,8 @@ export function listenLiveUpdates(qc: QueryClient): () => void {
           invalidateLoot(qc)
           break
         case 'strat':
-          void qc.invalidateQueries({ queryKey: qk.raidStrat(e.raidId) })
+          // Later raids of the instance take these lines while they have none of their own.
+          void qc.invalidateQueries({ queryKey: qk.stratAll })
           break
         case 'strat-notes':
           // Every raid of the instance shows these notes.

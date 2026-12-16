@@ -62,21 +62,21 @@ describe('strat tab', () => {
       instance: 'bd',
       notes: [],
       assignments: [
-        { bossKey: 'chillhowl', rows: [{ label: 'Tank 1', characterIds: [bigout.characterId] }], saved: true, updatedAt: null, updatedBy: null },
-        { bossKey: 'amethrax', rows: [{ label: 'Tank rond', characterIds: [bigout.characterId, 404] }], saved: true, updatedAt: null, updatedBy: null },
+        { bossKey: 'chillhowl', rows: [{ label: 'Tank 1', characterIds: [bigout.characterId] }], saved: true, from: null, updatedAt: null, updatedBy: null },
+        { bossKey: 'amethrax', rows: [{ label: 'Tank rond', characterIds: [bigout.characterId, 404] }], saved: true, from: null, updatedAt: null, updatedBy: null },
         {
           bossKey: 'khalith',
           rows: [
             { label: 'Ralentit Khalith', characterIds: [kaelis.characterId] },
             { label: 'Dissipe le poison', characterIds: [alicia.characterId] },
           ],
-          saved: true,
+          saved: false,
+          from: { raidId: 3, title: 'Profondeurs du mardi', startsAt: '2026-12-15T19:30:00.000Z' },
           updatedAt: null,
           updatedBy: null,
         },
       ],
       characters: [bigout, kaelis, alicia].map(pick),
-      previous: null,
     }
     const summary = playerSummary(strat, [bigout, kaelis, alicia], kaelis.characterId)
     expect(summary.map((p) => [p.character.name, p.presence, p.tasks.map((t) => `${t.bossNo}. ${t.bossName} : ${t.label}`)])).toEqual([

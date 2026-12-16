@@ -121,8 +121,6 @@ const assignmentsSchema = z.object({
     .nullable(),
 })
 
-const stratCopySchema = z.object({ fromRaidId: id })
-
 /** A section of notes; null or empty goes back to the site's default. */
 const stratNoteSchema = z.object({ text: z.string().max(STRAT_LIMITS.notes * 2).nullable() })
 
@@ -578,14 +576,6 @@ export function createApp(deps: AppDeps) {
     const raidId = param(c, 'id')
     const { rows } = await readJson(c, assignmentsSchema)
     const res = strat.setAssignments(raidId, c.req.param('boss'), rows, actorOf(c))
-    emit({ type: 'strat', raidId })
-    return c.json(res)
-  })
-
-  api.post('/raids/:id/strat/copy', requireOfficer(), async (c) => {
-    const raidId = param(c, 'id')
-    const { fromRaidId } = await readJson(c, stratCopySchema)
-    const res = strat.copyAssignments(raidId, fromRaidId, actorOf(c))
     emit({ type: 'strat', raidId })
     return c.json(res)
   })

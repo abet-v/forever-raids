@@ -101,7 +101,8 @@ export const ACTION_LABELS: Record<string, string> = {
   // Strat tab: who does what on each boss of a raid (details: the boss), and the notes of an
   // instance, shared by all its raids (details: "Profondeurs · Améthrax").
   'strat.assign': 'a modifié les assignations de',
-  'strat.reset': 'a remis les lignes par défaut d’un boss de',
+  'strat.reset': 'a annulé les assignations d’un boss de',
+  // Journal entries from before the lines carried over by themselves (2026-12-16).
   'strat.copy': 'a repris des assignations d’un autre raid pour',
   'strat.notes': 'a modifié les notes de strat',
 }

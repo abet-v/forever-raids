@@ -1,10 +1,11 @@
 // "Strat" tab of a raid: the boss order, what not to forget on each boss, and who does what.
-// The notes belong to the instance (rewriting them changes every raid of it); the assignment
-// lines belong to this raid. Everyone reads; officers edit each block in place.
+// The notes belong to the instance (rewriting them changes every raid of it). The assignment
+// lines are saved for this raid; until then a boss shows those of the last raid of the
+// instance. Everyone reads; officers edit each block in place.
 
 import { Fragment, useEffect, useState } from 'react'
-import { api, qk, useApiMutation, useIsOfficer, useRaidStrat } from '../../api.ts'
-import { Badge, Button, Card, ErrorBox, Loading, clsx, useToast } from '../../components/ui.tsx'
+import { useIsOfficer, useRaidStrat } from '../../api.ts'
+import { Badge, Button, Card, ErrorBox, Loading, clsx } from '../../components/ui.tsx'
 import { CharacterName } from '../../components/wow.tsx'
 import { formatRelative, formatShortDate, pluralize } from '../../lib/format.ts'
 import { useMe } from '../../lib/identity.ts'
@@ -15,7 +16,6 @@ import {
   noteLines,
   type BossAssignments,
   type RaidStrat,
-  type RaidStratRef,
   type StratCharacter,
   type StratNote,
 } from '../../../shared/strat.ts'
@@ -40,7 +40,6 @@ function StratView({ raid, strat }: { raid: RaidDetail; strat: RaidStrat }) {
   const killed = new Set(raid.bossesKilled)
   const general = notes.get(GENERAL_SECTION)
   const source = STRATS[raid.instance]?.source ?? null
-  const nothingSaved = !strat.assignments.some((a) => a.saved)
 
   // A shared link to a boss (/raids/1/strat#boss-khalith): its card exists once the data is here.
   useEffect(() => {
@@ -50,8 +49,6 @@ function StratView({ raid, strat }: { raid: RaidDetail; strat: RaidStrat }) {
 
   return (
     <div className="flex flex-col gap-5">
-      {officer && strat.previous && nothingSaved && <CopyFromPrevious raidId={raid.id} previous={strat.previous} />}
-
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,20rem)]">
         {general && (
           <Card title="Avant d’y aller">
@@ -344,11 +341,17 @@ function AssignmentBlock({
         </ul>
       )}
       <Footer
-        info={assignments.saved && assignments.updatedAt ? `Modifié ${formatRelative(assignments.updatedAt)}` : null}
+        info={assignmentInfo(assignments)}
         action={officer ? { label: filled ? 'Modifier' : 'Attribuer', onClick: () => setEditing(true) } : null}
       />
     </div>
   )
+}
+
+/** Where the lines come from: saved for this raid, or taken from an earlier one. */
+function assignmentInfo(a: BossAssignments): string | null {
+  if (a.saved) return a.updatedAt ? `Modifié ${formatRelative(a.updatedAt)}` : null
+  return a.from ? `D’après le raid « ${a.from.title} » (${formatShortDate(a.from.startsAt)})` : null
 }
 
 function Footer({ info, action }: { info: string | null; action: { label: string; onClick: () => void } | null }) {
@@ -361,32 +364,6 @@ function Footer({ info, action }: { info: string | null; action: { label: string
           {action.label}
         </Button>
       )}
-    </div>
-  )
-}
-
-function CopyFromPrevious({ raidId, previous }: { raidId: number; previous: RaidStratRef }) {
-  const toast = useToast()
-  const copy = useApiMutation((_: void) => api.copyAssignments(raidId, previous.raidId), {
-    invalidate: (res, _args, qc) => qc.setQueryData(qk.raidStrat(raidId), res),
-  })
-  return (
-    <div className="flex flex-col gap-3 rounded-card border border-gold/30 bg-gold/5 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
-      <p className="text-sm text-ink-muted">
-        Pas encore d’assignations pour ce raid. Celles de « {previous.title} » ({formatShortDate(previous.startsAt)})
-        peuvent servir de base : seuls les joueurs inscrits ici sont gardés.
-      </p>
-      <div className="flex shrink-0 flex-col items-end gap-2">
-        <Button
-          variant="primary"
-          size="sm"
-          loading={copy.isPending}
-          onClick={() => copy.mutate(undefined, { onSuccess: () => toast.ok('Assignations reprises du raid précédent') })}
-        >
-          Reprendre ces assignations
-        </Button>
-        <ErrorBox error={copy.error} />
-      </div>
     </div>
   )
 }
