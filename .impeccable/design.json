@@ -1,0 +1,216 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-16T17:02:00+01:00",
+  "title": "Design System: Forever Raids",
+  "extensions": {
+    "colorMeta": {
+      "bg": {"role": "neutral", "displayName": "Night Stone", "canonical": "#0e0c0a", "tonalRamp": ["#0c0b0a", "#262523", "#44413f", "#63615e", "#84827f", "#a7a5a2", "#cac9c7", "#efeeee"]},
+      "surface": {"role": "neutral", "displayName": "Card Stone", "canonical": "#16130f", "tonalRamp": ["#0c0b0a", "#272522", "#45413d", "#64615c", "#86827c", "#a7a4a1", "#cac9c6", "#efeeed"]},
+      "surface-2": {"role": "neutral", "displayName": "Raised Stone", "canonical": "#1d1914", "tonalRamp": ["#0c0b09", "#272521", "#46413c", "#65605a", "#86817b", "#a8a4a0", "#cbc9c6", "#efeeed"]},
+      "surface-3": {"role": "neutral", "displayName": "Hover Stone", "canonical": "#27221a", "tonalRamp": ["#0d0b08", "#28251f", "#464139", "#666057", "#878178", "#a9a49d", "#cbc9c4", "#efeeed"]},
+      "line": {"role": "neutral", "displayName": "Hairline", "canonical": "#342c21", "tonalRamp": ["#0d0b07", "#29241d", "#494136", "#696053", "#8a8174", "#aba49b", "#cdc8c3", "#efeeec"]},
+      "line-strong": {"role": "neutral", "displayName": "Strong Hairline", "canonical": "#4f4331", "tonalRamp": ["#0e0b06", "#2b2419", "#4b402f", "#6c5f4c", "#8d806d", "#ada495", "#cec8c0", "#f0eeeb"]},
+      "ink": {"role": "neutral", "displayName": "Parchment Ink", "canonical": "#ece3cf", "tonalRamp": ["#0d0b06", "#29251b", "#484132", "#68604f", "#8a8270", "#aaa497", "#ccc9c1", "#efeeec"]},
+      "ink-muted": {"role": "neutral", "displayName": "Muted Ink", "canonical": "#a89a80", "tonalRamp": ["#0e0b05", "#2b2416", "#4c402a", "#6c5f47", "#8e8168", "#aea492", "#cec8bd", "#f0eeeb"]},
+      "ink-faint": {"role": "neutral", "displayName": "Faint Ink", "canonical": "#8f8268", "tonalRamp": ["#0e0b05", "#2b2416", "#4c402a", "#6c6047", "#8e8167", "#ada491", "#cec8bd", "#f0eeeb"]},
+      "gold": {"role": "primary", "displayName": "Guild Gold", "canonical": "#dcae50", "tonalRamp": ["#110a00", "#322200", "#563d00", "#7d5b00", "#a57a0f", "#bfa065", "#d9c7a4", "#f4eee3"]},
+      "gold-strong": {"role": "primary", "displayName": "Bright Gold", "canonical": "#f1c96b", "tonalRamp": ["#110a00", "#302300", "#543e00", "#7a5c00", "#a17c12", "#bca266", "#d7c8a5", "#f3eee3"]},
+      "gold-ink": {"role": "primary", "displayName": "Gold Ink", "canonical": "#1b1407", "tonalRamp": ["#0d0b07", "#29241c", "#494133", "#696051", "#8a8171", "#aba498", "#cdc9c1", "#efeeec"]},
+      "ok": {"role": "status", "displayName": "Signal Green", "canonical": "#6cc777", "tonalRamp": ["#001002", "#002f0a", "#005118", "#0c7529", "#3e984c", "#7ab680", "#b1d4b3", "#e7f2e8"]},
+      "warn": {"role": "status", "displayName": "Signal Amber", "canonical": "#e3ad42", "tonalRamp": ["#120900", "#322200", "#573d00", "#7e5a00", "#a87900", "#c39f5d", "#dcc6a1", "#f4eee2"]},
+      "bad": {"role": "status", "displayName": "Signal Red", "canonical": "#e0645a", "tonalRamp": ["#1e0001", "#4c0305", "#7f080d", "#a8302c", "#ce564d", "#e18980", "#f1bab3", "#fceae7"]},
+      "info": {"role": "status", "displayName": "Signal Blue", "canonical": "#67aee6", "tonalRamp": ["#000c19", "#002742", "#00466f", "#1a669a", "#4389be", "#7cabd1", "#b1cde5", "#e7f0f7"]},
+      "bench": {"role": "status", "displayName": "Bench Lavender", "canonical": "#a99ad8", "tonalRamp": ["#0c0818", "#271e3f", "#46376a", "#65568f", "#8677b2", "#a79ec9", "#cac5df", "#efedf5"]},
+      "cls-warrior": {"role": "convention", "displayName": "Warrior (Guerrier)", "canonical": "#c69b6d", "tonalRamp": ["#130801", "#361f04", "#5c390b", "#7f582b", "#a2794d", "#bd9f80", "#d8c6b3", "#f3ede7"]},
+      "cls-paladin": {"role": "convention", "displayName": "Paladin", "canonical": "#f48cba", "tonalRamp": ["#1a020d", "#430b29", "#711a48", "#983a68", "#be5d89", "#d48caa", "#e7bbcc", "#f8eaef"]},
+      "cls-hunter": {"role": "convention", "displayName": "Hunter (Chasseur)", "canonical": "#aad372", "tonalRamp": ["#070e00", "#1b2b00", "#334b00", "#4c6e00", "#6c9031", "#94b071", "#bfd0ab", "#ebf1e5"]},
+      "cls-rogue": {"role": "convention", "displayName": "Rogue (Voleur)", "canonical": "#fff468", "tonalRamp": ["#0d0c00", "#292600", "#494400", "#6b6400", "#8f8600", "#b0a951", "#cfcc9b", "#f0efe0"]},
+      "cls-priest": {"role": "convention", "displayName": "Priest (Prêtre)", "canonical": "#ffffff", "tonalRamp": ["#0b0b0b", "#252525", "#424242", "#616161", "#828282", "#a5a5a5", "#c9c9c9", "#eeeeee"]},
+      "cls-shaman": {"role": "convention", "displayName": "Shaman (Chaman)", "canonical": "#2a8ff0", "tonalRamp": ["#000b1d", "#00254a", "#00427b", "#0062b1", "#1e84e2", "#6ba9ed", "#a8cdf6", "#e5f0fd"]},
+      "cls-mage": {"role": "convention", "displayName": "Mage", "canonical": "#3fc7eb", "tonalRamp": ["#000e13", "#002a35", "#004a5b", "#006d84", "#0091af", "#61b2ca", "#a5d2e0", "#e4f1f6"]},
+      "cls-warlock": {"role": "convention", "displayName": "Warlock (Démoniste)", "canonical": "#8788ee", "tonalRamp": ["#080622", "#1f1a52", "#393189", "#5552b2", "#7575d7", "#9a9de5", "#c2c5f1", "#ecedfb"]},
+      "cls-druid": {"role": "convention", "displayName": "Druid (Druide)", "canonical": "#ff7c0a", "tonalRamp": ["#180600", "#3e1900", "#6a2f00", "#984700", "#ca6000", "#e58b54", "#f3bb9c", "#fceae1"]},
+      "q0": {"role": "convention", "displayName": "Poor quality", "canonical": "#9d9d9d", "tonalRamp": ["#0b0b0b", "#252525", "#424242", "#616161", "#828282", "#a5a5a5", "#c9c9c9", "#eeeeee"]},
+      "q1": {"role": "convention", "displayName": "Common quality", "canonical": "#ffffff", "tonalRamp": ["#0b0b0b", "#252525", "#424242", "#616161", "#828282", "#a5a5a5", "#c9c9c9", "#eeeeee"]},
+      "q2": {"role": "convention", "displayName": "Uncommon quality", "canonical": "#1eff00", "tonalRamp": ["#001000", "#012f00", "#045100", "#087700", "#0e9e00", "#47c33e", "#9bdd94", "#e1f5df"]},
+      "q3": {"role": "convention", "displayName": "Rare quality", "canonical": "#0070dd", "tonalRamp": ["#000a20", "#00244f", "#004083", "#005ebc", "#2380ed", "#6ca7f5", "#a8ccfb", "#e4f0fe"]},
+      "q4": {"role": "convention", "displayName": "Epic quality", "canonical": "#a335ee", "tonalRamp": ["#140024", "#370057", "#5d0090", "#8700cd", "#aa42f5", "#c282fc", "#dbb7ff", "#f4eaff"]},
+      "q5": {"role": "convention", "displayName": "Legendary quality", "canonical": "#ff8000", "tonalRamp": ["#170600", "#3d1a00", "#683000", "#964900", "#c76200", "#e48c52", "#f2bc9b", "#fcebe0"]},
+      "series-amber": {"role": "data", "displayName": "Series 1, amber", "canonical": "#d28e05", "tonalRamp": ["#130900", "#352000", "#5a3b00", "#835700", "#af7500", "#cb9c58", "#e1c49e", "#f6ede1"]},
+      "series-aqua": {"role": "data", "displayName": "Series 2, aqua", "canonical": "#00a888", "tonalRamp": ["#000f0a", "#002d22", "#004e3e", "#00725c", "#00987b", "#67b79f", "#a8d5c6", "#e5f2ed"]},
+      "series-orange": {"role": "data", "displayName": "Series 3, orange", "canonical": "#e76624", "tonalRamp": ["#190400", "#421500", "#702800", "#a13e00", "#d3560c", "#e58a63", "#f3bba3", "#fceae3"]},
+      "series-blue": {"role": "data", "displayName": "Series 4, blue", "canonical": "#338ced", "tonalRamp": ["#000b1e", "#00254c", "#00417f", "#0060b6", "#2b83e1", "#6fa8ed", "#aaccf6", "#e5f0fd"]},
+      "series-magenta": {"role": "data", "displayName": "Series 5, magenta", "canonical": "#e24d8b", "tonalRamp": ["#1d000b", "#490024", "#7b0041", "#ae1160", "#d54381", "#e77fa4", "#f5b4c8", "#fde8ee"]},
+      "series-green": {"role": "data", "displayName": "Series 6, green", "canonical": "#0aac23", "tonalRamp": ["#001001", "#002f03", "#00510a", "#007713", "#009e1c", "#68bc67", "#a8d8a6", "#e5f3e4"]},
+      "series-violet": {"role": "data", "displayName": "Series 7, violet", "canonical": "#9887ef", "tonalRamp": ["#0c0521", "#261851", "#432d87", "#624daf", "#8270d4", "#a39ae3", "#c7c3f0", "#eeedfb"]},
+      "series-red": {"role": "data", "displayName": "Series 8, red", "canonical": "#eb6263", "tonalRamp": ["#1f0002", "#4d000a", "#800017", "#ad2631", "#d44f52", "#e68683", "#f4b8b4", "#fde9e8"]},
+      "ordinal-gold-1": {"role": "data", "displayName": "Ordinal gold 1, dimmest", "canonical": "#7b5e22", "tonalRamp": ["#110a00", "#322200", "#563d00", "#795c20", "#9b7e44", "#b8a27b", "#d5c8b0", "#f2eee7"]},
+      "ordinal-gold-2": {"role": "data", "displayName": "Ordinal gold 2", "canonical": "#937231", "tonalRamp": ["#120a00", "#322200", "#563d00", "#7b5b16", "#9e7d3e", "#b9a277", "#d6c7ae", "#f2eee6"]},
+      "ordinal-gold-3": {"role": "data", "displayName": "Ordinal gold 3", "canonical": "#ab8741", "tonalRamp": ["#120a00", "#322200", "#563d00", "#7d5b08", "#9f7c37", "#bba173", "#d6c7ac", "#f3eee5"]},
+      "ordinal-gold-4": {"role": "data", "displayName": "Ordinal gold 4", "canonical": "#c49d50", "tonalRamp": ["#110a00", "#322200", "#563d00", "#7d5b00", "#a17c2e", "#bca16f", "#d7c7aa", "#f3eee5"]},
+      "ordinal-gold-5": {"role": "data", "displayName": "Ordinal gold 5", "canonical": "#deb360", "tonalRamp": ["#120a00", "#322200", "#563d00", "#7d5a00", "#a37b25", "#bea16b", "#d8c7a8", "#f3eee4"]},
+      "ordinal-gold-6": {"role": "data", "displayName": "Ordinal gold 6, brightest", "canonical": "#f8c970", "tonalRamp": ["#120a00", "#322200", "#563d00", "#7e5a00", "#a57a19", "#bfa067", "#d9c7a5", "#f4eee3"]}
+    },
+    "typographyMeta": {
+      "display": {"displayName": "Display", "purpose": "Page titles and the raid title, in Parchment Ink. 1.25rem to 1.5rem below 640px."},
+      "headline": {"displayName": "Headline", "purpose": "The Récap headline, in Bright Gold. 1.25rem below 640px."},
+      "title-lg": {"displayName": "Title large", "purpose": "Modal titles in Guild Gold, upcoming raid card titles in ink, and the guild name with 0.05em tracking."},
+      "title": {"displayName": "Title", "purpose": "Card and Récap section titles, in Guild Gold."},
+      "title-sm": {"displayName": "Title small", "purpose": "Gold sub-headings such as Sommaire and Pour la prochaine fois."},
+      "title-part": {"displayName": "Part title", "purpose": "Récap part headings in Guild Gold, a step under the Cinzel section title, with an optional line in Label size at 400 in Muted Ink."},
+      "figure": {"displayName": "Figure", "purpose": "The value of a figure in the Récap lead and stats blocks. A tone colour may tint it."},
+      "body-reading": {"displayName": "Body reading", "purpose": "The Récap summary, text blocks and takeaways, at most 62ch."},
+      "body": {"displayName": "Body", "purpose": "Default interface text, lists and tables."},
+      "label": {"displayName": "Label", "purpose": "Badges, table heads and tab counts, in sentence case. Figure labels and captions use the same size at 400."}
+    },
+    "shadows": [
+      {"name": "card-rest", "value": "0 10px 15px -3px rgb(0 0 0 / 0.2), 0 4px 6px -4px rgb(0 0 0 / 0.2)", "purpose": "Every card, Récap section and raid card."},
+      {"name": "float", "value": "0 20px 25px -5px rgb(0 0 0 / 0.4), 0 8px 10px -6px rgb(0 0 0 / 0.4)", "purpose": "Chart tooltips and toasts, with a small backdrop blur."},
+      {"name": "drag", "value": "0 20px 25px -5px rgb(0 0 0 / 0.6), 0 8px 10px -6px rgb(0 0 0 / 0.6)", "purpose": "A player chip while it is dragged between groups."},
+      {"name": "modal", "value": "0 25px 50px -12px rgb(0 0 0 / 0.6)", "purpose": "Dialogs, over a black backdrop at 70% with a 2px blur."},
+      {"name": "gold-edge", "value": "inset 0 1px 0 rgb(255 255 255 / 0.25)", "purpose": "Top highlight of the primary button."}
+    ],
+    "motion": [
+      {"name": "colour-change", "value": "150ms cubic-bezier(0.4, 0, 0.2, 1)", "purpose": "Colour, fill and border changes on hover and selection: buttons, links, tabs, rows."},
+      {"name": "bar-highlight", "value": "filter 150ms, brightness(1.18)", "purpose": "A chart bar under the pointer or keyboard focus."},
+      {"name": "reveal-flash", "value": "background-color 500ms cubic-bezier(0.4, 0, 0.2, 1)", "purpose": "An effect row that a compo alert jumps to turns gold at 15% for 1.6s, then fades. The scroll is smooth unless the reader prefers reduced motion."},
+      {"name": "disclosure", "value": "transform 150ms cubic-bezier(0.4, 0, 0.2, 1), rotate(90deg)", "purpose": "The chevron of a details summary when it opens."},
+      {"name": "skeleton-pulse", "value": "pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite", "purpose": "Loading placeholders, such as the Récap lead skeleton."},
+      {"name": "spinner", "value": "spin 1s linear infinite", "purpose": "Loading buttons and page loads."}
+    ],
+    "breakpoints": [
+      {"name": "sm", "value": "640px"},
+      {"name": "md", "value": "768px"},
+      {"name": "lg", "value": "1024px"},
+      {"name": "xl", "value": "1280px"},
+      {"name": "figures-container", "value": "36rem"}
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Gold fill for the action that completes a task, such as signing up, saving, closing the raid or logging in.",
+      "html": "<button class=\"ds-btn-primary\" type=\"button\">Clôturer le raid</button>",
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; height: 2.5rem; padding: 0 1rem; border: 1px solid color-mix(in oklab, var(--color-gold-strong, #f1c96b) 60%, transparent); border-radius: 0.5rem; background: var(--color-gold, #dcae50); color: var(--color-gold-ink, #1b1407); font-family: var(--font-sans, 'Inter Variable', ui-sans-serif, system-ui, sans-serif); font-size: 0.95rem; font-weight: 600; box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.25); cursor: pointer; transition: background-color 150ms cubic-bezier(0.4, 0, 0.2, 1), border-color 150ms cubic-bezier(0.4, 0, 0.2, 1); } .ds-btn-primary:hover { background: var(--color-gold-strong, #f1c96b); } .ds-btn-primary:focus-visible { outline: 2px solid var(--color-gold, #dcae50); outline-offset: 2px; } .ds-btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "The default button. Stone fill, one step lighter with a gold edge on hover.",
+      "html": "<button class=\"ds-btn-secondary\" type=\"button\">Modifier le bilan</button>",
+      "css": ".ds-btn-secondary { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; height: 2.5rem; padding: 0 1rem; border: 1px solid var(--color-line-strong, #4f4331); border-radius: 0.5rem; background: var(--color-surface-3, #27221a); color: var(--color-ink, #ece3cf); font-family: var(--font-sans, 'Inter Variable', ui-sans-serif, system-ui, sans-serif); font-size: 0.95rem; cursor: pointer; transition: background-color 150ms cubic-bezier(0.4, 0, 0.2, 1), border-color 150ms cubic-bezier(0.4, 0, 0.2, 1); } .ds-btn-secondary:hover { background: #322b21; border-color: color-mix(in oklab, var(--color-gold, #dcae50) 50%, transparent); } .ds-btn-secondary:focus-visible { outline: 2px solid var(--color-gold, #dcae50); outline-offset: 2px; } .ds-btn-secondary:disabled { opacity: 0.5; cursor: not-allowed; }"
+    },
+    {
+      "name": "Ghost Button",
+      "kind": "button",
+      "refersTo": "button-ghost",
+      "description": "Low-emphasis actions such as cancel, select all or log out.",
+      "html": "<button class=\"ds-btn-ghost\" type=\"button\">Annuler</button>",
+      "css": ".ds-btn-ghost { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; height: 2.5rem; padding: 0 1rem; border: 1px solid transparent; border-radius: 0.5rem; background: transparent; color: var(--color-ink-muted, #a89a80); font-family: var(--font-sans, 'Inter Variable', ui-sans-serif, system-ui, sans-serif); font-size: 0.95rem; cursor: pointer; transition: background-color 150ms cubic-bezier(0.4, 0, 0.2, 1), color 150ms cubic-bezier(0.4, 0, 0.2, 1); } .ds-btn-ghost:hover { background: var(--color-surface-3, #27221a); color: var(--color-ink, #ece3cf); } .ds-btn-ghost:focus-visible { outline: 2px solid var(--color-gold, #dcae50); outline-offset: 2px; } .ds-btn-ghost:disabled { opacity: 0.5; cursor: not-allowed; }"
+    },
+    {
+      "name": "Danger Button",
+      "kind": "button",
+      "refersTo": "button-danger",
+      "description": "Destructive actions, usually small, behind an inline confirmation.",
+      "html": "<button class=\"ds-btn-danger\" type=\"button\">Supprimer le récap</button>",
+      "css": ".ds-btn-danger { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; height: 2rem; padding: 0 0.75rem; border: 1px solid color-mix(in oklab, var(--color-bad, #e0645a) 40%, transparent); border-radius: 0.5rem; background: color-mix(in oklab, var(--color-bad, #e0645a) 15%, transparent); color: var(--color-bad, #e0645a); font-family: var(--font-sans, 'Inter Variable', ui-sans-serif, system-ui, sans-serif); font-size: 0.875rem; cursor: pointer; transition: background-color 150ms cubic-bezier(0.4, 0, 0.2, 1); } .ds-btn-danger:hover { background: color-mix(in oklab, var(--color-bad, #e0645a) 25%, transparent); } .ds-btn-danger:focus-visible { outline: 2px solid var(--color-gold, #dcae50); outline-offset: 2px; } .ds-btn-danger:disabled { opacity: 0.5; cursor: not-allowed; }"
+    },
+    {
+      "name": "Text Field",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Label above, a Raised Stone input, a hint below. The border turns gold on focus and red when invalid.",
+      "html": "<div class=\"ds-field\"><label class=\"ds-field-label\" for=\"ds-logs\">Lien des logs</label><input class=\"ds-input\" id=\"ds-logs\" type=\"url\" placeholder=\"https://\"><p class=\"ds-field-hint\">Warcraft Logs ou autre, en https://</p></div>",
+      "css": ".ds-field { display: flex; flex-direction: column; gap: 0.375rem; max-width: 24rem; font-family: var(--font-sans, 'Inter Variable', ui-sans-serif, system-ui, sans-serif); } .ds-field-label { font-size: 0.875rem; font-weight: 500; color: var(--color-ink, #ece3cf); } .ds-input { height: 2.5rem; width: 100%; padding: 0 0.75rem; border: 1px solid var(--color-line-strong, #4f4331); border-radius: 0.5rem; background: var(--color-surface-2, #1d1914); color: var(--color-ink, #ece3cf); font: inherit; transition: border-color 150ms cubic-bezier(0.4, 0, 0.2, 1); } .ds-input::placeholder { color: var(--color-ink-faint, #8f8268); } .ds-input:hover { border-color: #5d4f3a; } .ds-input:focus { border-color: var(--color-gold, #dcae50); outline: none; } .ds-input[aria-invalid=\"true\"] { border-color: var(--color-bad, #e0645a); } .ds-input:disabled { opacity: 0.6; } .ds-field-hint { margin: 0; font-size: 0.75rem; line-height: 1rem; color: var(--color-ink-faint, #8f8268); }"
+    },
+    {
+      "name": "Navigation and Tabs",
+      "kind": "nav",
+      "refersTo": "nav-link",
+      "description": "Header links as pills with the current page on a gold tint, and the raid tabs with a gold underline and count pills.",
+      "html": "<div class=\"ds-navs\"><nav class=\"ds-nav\" aria-label=\"Navigation\"><a class=\"ds-nav-link\" href=\"#\" aria-current=\"page\">Raids</a><a class=\"ds-nav-link\" href=\"#\">Historique</a><a class=\"ds-nav-link\" href=\"#\">Butin</a><a class=\"ds-nav-link\" href=\"#\">Roster</a></nav><div class=\"ds-tabs\" role=\"tablist\"><button class=\"ds-tab\" role=\"tab\" type=\"button\" aria-selected=\"false\">Inscriptions <span class=\"ds-tab-count\">10</span></button><button class=\"ds-tab\" role=\"tab\" type=\"button\" aria-selected=\"false\">Compo</button><button class=\"ds-tab\" role=\"tab\" type=\"button\" aria-selected=\"false\">Strat</button><button class=\"ds-tab\" role=\"tab\" type=\"button\" aria-selected=\"true\">Récap</button><button class=\"ds-tab\" role=\"tab\" type=\"button\" aria-selected=\"false\">Butin</button></div></div>",
+      "css": ".ds-navs { display: flex; flex-direction: column; gap: 1.25rem; font-family: var(--font-sans, 'Inter Variable', ui-sans-serif, system-ui, sans-serif); } .ds-nav { display: flex; gap: 0.25rem; } .ds-nav-link { padding: 0.375rem 0.75rem; border-radius: 0.375rem; font-size: 0.875rem; font-weight: 500; white-space: nowrap; color: var(--color-ink-muted, #a89a80); text-decoration: none; transition: color 150ms cubic-bezier(0.4, 0, 0.2, 1), background-color 150ms cubic-bezier(0.4, 0, 0.2, 1); } .ds-nav-link:hover { background: var(--color-surface-3, #27221a); color: var(--color-ink, #ece3cf); } .ds-nav-link[aria-current=\"page\"] { background: color-mix(in oklab, var(--color-gold, #dcae50) 15%, transparent); color: var(--color-gold-strong, #f1c96b); } .ds-nav-link:focus-visible, .ds-tab:focus-visible { outline: 2px solid var(--color-gold, #dcae50); outline-offset: 2px; } .ds-tabs { display: flex; gap: 0.25rem; overflow-x: auto; border-bottom: 1px solid var(--color-line, #342c21); } .ds-tab { display: flex; flex-shrink: 0; align-items: center; gap: 0.5rem; margin-bottom: -1px; padding: 0.625rem 0.75rem; border: 0; border-bottom: 2px solid transparent; background: none; color: var(--color-ink-muted, #a89a80); font: inherit; font-size: 0.875rem; font-weight: 500; cursor: pointer; transition: color 150ms cubic-bezier(0.4, 0, 0.2, 1), border-color 150ms cubic-bezier(0.4, 0, 0.2, 1); } .ds-tab:hover { color: var(--color-ink, #ece3cf); } .ds-tab[aria-selected=\"true\"] { border-bottom-color: var(--color-gold, #dcae50); color: var(--color-gold-strong, #f1c96b); } .ds-tab-count { padding: 0 0.375rem; border-radius: 0.25rem; background: var(--color-surface-3, #27221a); font-size: 0.75rem; font-variant-numeric: tabular-nums; } .ds-tab[aria-selected=\"true\"] .ds-tab-count { background: color-mix(in oklab, var(--color-gold, #dcae50) 20%, transparent); }"
+    },
+    {
+      "name": "Badges",
+      "kind": "chip",
+      "refersTo": "badge",
+      "description": "The gold kill badge with its diamond, a neutral wipe badge, and the tinted status badges.",
+      "html": "<div class=\"ds-badges\"><span class=\"ds-badge ds-badge-kill\"><span class=\"ds-badge-diamond\" aria-hidden=\"true\"></span>Tué</span><span class=\"ds-badge ds-badge-neutral\">Wipe · 29,1 %</span><span class=\"ds-badge ds-badge-gold\">En cours</span><span class=\"ds-badge ds-badge-ok\">Présent</span><span class=\"ds-badge ds-badge-warn\">En retard</span><span class=\"ds-badge ds-badge-info\">Peut-être</span><span class=\"ds-badge ds-badge-bench\">Réserve</span><span class=\"ds-badge ds-badge-bad\">Absent</span></div>",
+      "css": ".ds-badges { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; font-family: var(--font-sans, 'Inter Variable', ui-sans-serif, system-ui, sans-serif); } .ds-badge { display: inline-flex; align-items: center; gap: 0.25rem; padding: 0.125rem 0.375rem; border: 1px solid; border-radius: 0.375rem; font-size: 0.75rem; line-height: 1rem; font-weight: 500; white-space: nowrap; } .ds-badge-kill { gap: 0.375rem; padding: 0.125rem 0.5rem; } .ds-badge-diamond { width: 0.5rem; height: 0.5rem; border-radius: 1px; background: var(--color-gold, #dcae50); transform: rotate(45deg); } .ds-badge-kill, .ds-badge-gold { background: color-mix(in oklab, var(--color-gold, #dcae50) 15%, transparent); border-color: color-mix(in oklab, var(--color-gold, #dcae50) 40%, transparent); color: var(--color-gold-strong, #f1c96b); } .ds-badge-neutral { background: var(--color-surface-3, #27221a); border-color: var(--color-line-strong, #4f4331); color: var(--color-ink-muted, #a89a80); font-variant-numeric: tabular-nums; } .ds-badge-ok { background: color-mix(in oklab, var(--color-ok, #6cc777) 15%, transparent); border-color: color-mix(in oklab, var(--color-ok, #6cc777) 35%, transparent); color: var(--color-ok, #6cc777); } .ds-badge-warn { background: color-mix(in oklab, var(--color-warn, #e3ad42) 15%, transparent); border-color: color-mix(in oklab, var(--color-warn, #e3ad42) 35%, transparent); color: var(--color-warn, #e3ad42); } .ds-badge-info { background: color-mix(in oklab, var(--color-info, #67aee6) 15%, transparent); border-color: color-mix(in oklab, var(--color-info, #67aee6) 35%, transparent); color: var(--color-info, #67aee6); } .ds-badge-bench { background: color-mix(in oklab, var(--color-bench, #a99ad8) 15%, transparent); border-color: color-mix(in oklab, var(--color-bench, #a99ad8) 35%, transparent); color: var(--color-bench, #a99ad8); } .ds-badge-bad { background: color-mix(in oklab, var(--color-bad, #e0645a) 15%, transparent); border-color: color-mix(in oklab, var(--color-bad, #e0645a) 35%, transparent); color: var(--color-bad, #e0645a); }"
+    },
+    {
+      "name": "Card",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "Card Stone at 90% with a Cinzel gold title and a hairline under the header, here listing players in their class colours.",
+      "html": "<section class=\"ds-card\"><header class=\"ds-card-header\"><div><h2 class=\"ds-card-title\">Présents</h2><p class=\"ds-card-subtitle\">6 joueurs</p></div><a class=\"ds-card-link\" href=\"#\">Logs<svg viewBox=\"0 0 20 20\" width=\"14\" height=\"14\" aria-hidden=\"true\"><path d=\"M11 3h6v6M17 3l-8 8M8 5H4v11h11v-4\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg></a></header><div class=\"ds-card-body\"><ul class=\"ds-names\"><li><button class=\"ds-name ds-cls-priest\" type=\"button\">Ysolde</button></li><li><button class=\"ds-name ds-cls-shaman\" type=\"button\">Tibalt</button></li><li><button class=\"ds-name ds-cls-rogue\" type=\"button\">Margaux</button></li><li><button class=\"ds-name ds-cls-warrior\" type=\"button\">Aubrac</button></li><li><button class=\"ds-name ds-cls-mage\" type=\"button\">Oriane</button></li><li><button class=\"ds-name ds-cls-druid\" type=\"button\">Fenrik</button></li></ul></div></section>",
+      "css": ".ds-card { max-width: 36rem; border: 1px solid var(--color-line, #342c21); border-radius: 0.75rem; background: color-mix(in oklab, var(--color-surface, #16130f) 90%, transparent); box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.2), 0 4px 6px -4px rgb(0 0 0 / 0.2); color: var(--color-ink, #ece3cf); font-family: var(--font-sans, 'Inter Variable', ui-sans-serif, system-ui, sans-serif); } .ds-card-header { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 0.75rem; padding: 0.75rem 1.25rem; border-bottom: 1px solid var(--color-line, #342c21); } .ds-card-title { margin: 0; font-family: var(--font-display, 'Cinzel Variable', ui-serif, Georgia, serif); font-size: 1rem; line-height: 1.5rem; font-weight: 600; letter-spacing: 0.025em; color: var(--color-gold, #dcae50); } .ds-card-subtitle { margin: 0.125rem 0 0; font-size: 0.875rem; line-height: 1.25rem; color: var(--color-ink-muted, #a89a80); } .ds-card-link { display: inline-flex; align-items: center; gap: 0.375rem; border-radius: 0.25rem; font-size: 0.875rem; color: var(--color-gold, #dcae50); text-decoration: none; } .ds-card-link:hover { text-decoration: underline; } .ds-card-body { padding: 1.25rem; } .ds-names { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.375rem 1rem; margin: 0; padding: 0; list-style: none; } .ds-name { padding: 0; border: 0; border-radius: 0.375rem; background: none; font: inherit; font-weight: 600; text-underline-offset: 4px; cursor: pointer; } .ds-name:hover, .ds-name:focus-visible { text-decoration: underline; } .ds-card-link:focus-visible, .ds-name:focus-visible { outline: 2px solid var(--color-gold, #dcae50); outline-offset: 2px; } .ds-cls-priest { color: var(--color-cls-priest, #ffffff); } .ds-cls-shaman { color: var(--color-cls-shaman, #2a8ff0); } .ds-cls-rogue { color: var(--color-cls-rogue, #fff468); } .ds-cls-warrior { color: var(--color-cls-warrior, #c69b6d); } .ds-cls-mage { color: var(--color-cls-mage, #3fc7eb); } .ds-cls-druid { color: var(--color-cls-druid, #ff7c0a); }"
+    },
+    {
+      "name": "Récap Figures and Boss Strip",
+      "kind": "custom",
+      "refersTo": "figure-value",
+      "description": "Unboxed figures divided by hairlines, then one diamond per boss, filled gold when killed.",
+      "html": "<div class=\"ds-lead\"><dl class=\"ds-figures\"><div class=\"ds-figure\"><dt>Durée</dt><dd class=\"ds-figure-value\">3:51</dd><dd class=\"ds-figure-hint\">1er essai, aucun mort</dd></div><div class=\"ds-figure\"><dt>Pulls</dt><dd class=\"ds-figure-value\">4</dd><dd class=\"ds-figure-hint\">kill en 3:40</dd></div><div class=\"ds-figure\"><dt>DPS sur le boss</dt><dd class=\"ds-figure-value ds-tone-ok\">3 833</dd><dd class=\"ds-figure-hint\">+41 % depuis le pull 1</dd></div><div class=\"ds-figure\"><dt>Flacons</dt><dd class=\"ds-figure-value ds-tone-gold\">5/10</dd><dd class=\"ds-figure-hint\">aucune potion de Givre</dd></div></dl><div class=\"ds-strip\"><ol class=\"ds-strip-list\" aria-label=\"Boss tués : 4 sur 8\"><li class=\"ds-boss is-down\" title=\"Boss 1 : tué\"></li><li class=\"ds-boss is-down\" title=\"Boss 2 : tué\"></li><li class=\"ds-boss is-down\" title=\"Boss 3 : tué\"></li><li class=\"ds-boss is-down\" title=\"Boss 4 : tué\"></li><li class=\"ds-boss is-split\" title=\"Boss 5 : pas tué\"></li><li class=\"ds-boss\" title=\"Boss 6 : pas tué\"></li><li class=\"ds-boss\" title=\"Boss 7 : pas tué\"></li><li class=\"ds-boss\" title=\"Boss 8 : pas tué\"></li></ol><span class=\"ds-strip-count\"><b>4/8</b> boss</span></div></div>",
+      "css": ".ds-lead { display: flex; flex-direction: column; gap: 1.25rem; max-width: 40rem; color: var(--color-ink, #ece3cf); font-family: var(--font-sans, 'Inter Variable', ui-sans-serif, system-ui, sans-serif); } .ds-figures { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 0; } .ds-figure { display: flex; flex-direction: column; min-width: 0; padding: 0 1.25rem; border-left: 1px solid var(--color-line, #342c21); } .ds-figure:first-child { padding-left: 0; border-left: 0; } .ds-figure:last-child { padding-right: 0; } .ds-figure dt { font-size: 0.75rem; line-height: 1rem; color: var(--color-ink-muted, #a89a80); } .ds-figure dd { margin: 0.125rem 0 0; } .ds-figure-value { font-size: 1.5rem; line-height: 1.25; font-weight: 600; letter-spacing: -0.025em; } .ds-figure-hint { font-size: 0.75rem; line-height: 1rem; color: var(--color-ink-faint, #8f8268); } .ds-tone-ok { color: var(--color-ok, #6cc777); } .ds-tone-gold { color: var(--color-gold-strong, #f1c96b); } .ds-strip { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem; } .ds-strip-list { display: flex; flex-wrap: wrap; align-items: center; gap: 0.375rem; margin: 0; padding: 0; list-style: none; } .ds-boss { box-sizing: border-box; width: 0.75rem; height: 0.75rem; border: 1px solid var(--color-line-strong, #4f4331); border-radius: 2px; background: var(--color-surface-2, #1d1914); transform: rotate(45deg); } .ds-boss.is-down { border-color: var(--color-gold, #dcae50); background: var(--color-gold, #dcae50); } .ds-boss.is-split { margin-left: 0.5rem; } .ds-strip-count { font-size: 0.875rem; color: var(--color-ink-muted, #a89a80); } .ds-strip-count b { font-weight: 600; color: var(--color-ink, #ece3cf); font-variant-numeric: tabular-nums; }"
+    },
+    {
+      "name": "Callout",
+      "kind": "custom",
+      "description": "A note between two rules in its tone, with a drawn icon. It never draws a box.",
+      "html": "<div class=\"ds-callouts\"><aside class=\"ds-callout ds-callout-gold\"><svg class=\"ds-callout-icon\" viewBox=\"0 0 20 20\" aria-hidden=\"true\"><path d=\"M10 2.75 17.25 10 10 17.25 2.75 10 10 2.75Z M10 7 13 10 10 13 7 10 10 7Z\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg><div><p class=\"ds-callout-title\">Les chiffres vont bouger</p><p class=\"ds-callout-text\">Une baisse des points de vie des boss est annoncée. Les chiffres de ce récap datent du raid.</p></div></aside><aside class=\"ds-callout ds-callout-warn\"><svg class=\"ds-callout-icon\" viewBox=\"0 0 20 20\" aria-hidden=\"true\"><path d=\"M10 3 17.5 16.5h-15L10 3Z\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M10 8.25v3.5M10 14.1v.15\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\"/></svg><div><p class=\"ds-callout-title\">Purger à 24 stacks</p><p class=\"ds-callout-text\">Au-delà, la flaque tombe sur la mêlée. Les soigneurs suivent le porteur.</p></div></aside></div>",
+      "css": ".ds-callouts { display: flex; flex-direction: column; gap: 1.75rem; max-width: 40rem; font-family: var(--font-sans, 'Inter Variable', ui-sans-serif, system-ui, sans-serif); } .ds-callout { display: flex; gap: 0.75rem; padding: 0.875rem 0; border-top: 1px solid; border-bottom: 1px solid; } .ds-callout-icon { flex-shrink: 0; width: 1.25rem; height: 1.25rem; margin-top: 0.125rem; } .ds-callout-title { margin: 0 0 0.25rem; font-weight: 600; } .ds-callout-text { margin: 0; max-width: 62ch; font-size: 0.875rem; line-height: 1.625; color: var(--color-ink, #ece3cf); } .ds-callout-gold { border-color: color-mix(in oklab, var(--color-gold, #dcae50) 45%, transparent); color: var(--color-gold, #dcae50); } .ds-callout-warn { border-color: color-mix(in oklab, var(--color-warn, #e3ad42) 45%, transparent); color: var(--color-warn, #e3ad42); }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Guild Ledger",
+    "overview": "A ledger the guild writes before each raid and reads back after it. Surfaces are near-black warm stone that rises in small tonal steps, divided by 1px hairlines. Gold is the one accent. It marks titles, links, the current tab or page, selected options, the primary action, focus and every boss kill. Cinzel, an inscriptional capital face, sets the titles. Inter sets everything else, figures included, with French number formatting.\n\nDensity is moderate. Body text is 0.875rem, labels are 0.75rem, and cards pad 1rem on phones and 1.25rem from 640px. Members mostly read, often on a phone from a Discord link, while officers edit on a desktop. Pages stack in one column on phones, and officer tools stay in their own card or row, apart from what members read.\n\nThe Récap tab extends the system for long reading. Figures stand unboxed between hairlines, callouts sit between two tinted rules with a drawn icon, part headings open under a hairline, and every chart has a table view. PRODUCT.md confirms one rejection. The site works in the spirit of the game's UI without imitating it, so it borrows the game's warmth, a capital title face and the class and quality colours, and none of its interface frames.",
+    "keyCharacteristics": [
+      "Warm near-black stone surfaces in four tonal steps, divided by 1px hairlines.",
+      "One accent, gold, in two strengths, with a dark gold ink for text on a gold fill.",
+      "Cinzel 600 for titles, Inter for everything else.",
+      "Soft black shadows under cards, deeper ones only for layers that float.",
+      "Corners from 0.25rem to 0.75rem, larger on larger elements.",
+      "The turned square marks kills and list points.",
+      "Class and item-quality colours keep the game's meaning.",
+      "Charts with a table view, values printed on the chart, and two palettes validated on the card surface."
+    ],
+    "rules": [
+      {"name": "The Gold Kill Rule", "body": "A boss kill is drawn in gold, as a filled gold diamond and a \"Tué\" badge. A boss still standing or a wipe stays in stone, with an outlined diamond or a neutral badge. Red never marks a wipe.", "section": "colors"},
+      {"name": "The Kept Meaning Rule", "body": "Class colours name a class and quality colours name an item's quality. They never decorate, and nothing else borrows them.", "section": "colors"},
+      {"name": "The Validated Palette Rule", "body": "Chart series take their colours from the two palettes above, in order, or from class colours. Adding a hue means running the same checks on #16130f first.", "section": "colors"},
+      {"name": "The Titles Only Rule", "body": "Cinzel sets page, card and section titles and nothing else. Part headings, chart titles, numbers, labels, buttons and sentences are Inter.", "section": "typography"},
+      {"name": "The French Figures Rule", "body": "Numbers follow French typography: a narrow no-break space (U+202F) between thousands and before % or a unit, a decimal comma, and durations written 3:40 or 1 h 06. Numbers in columns use tabular figures.", "section": "typography"},
+      {"name": "The Edge Fade Rule", "body": "A sideways scroller that hides content, such as the tab bar or a wide table, fades 28px at the hidden end, and only while something is hidden. The tab bar scrolls the active tab clear of the fade.", "section": "layout"},
+      {"name": "The Stone Steps Rule", "body": "Raise an element by one stone step before reaching for a shadow: Night Stone, Card Stone, Raised Stone, Hover Stone.", "section": "elevation"},
+      {"name": "The Diamond Rule", "body": "The turned square is the site's mark. A filled gold diamond is a kill, 12px in the boss strip and 8px in boss lists and badges, and an outlined one in Strong Hairline is a boss still standing. Gold diamonds of 6px at 80% are the points of Récap lists and takeaways, and 10px diamonds in a tone mark timeline events. Sign-up statuses, sub-points and the raid header's notes keep round dots.", "section": "shapes"}
+    ],
+    "dos": [
+      "Do build each view from the stone tokens: a Night Stone page, Card Stone cards at 90% with a 1px Hairline border and 0.75rem corners, Raised Stone for inputs and floating layers, Hover Stone for hover.",
+      "Do keep Guild Gold for titles, links, the current tab or page, selected options, the primary action, focus and kills.",
+      "Do set page, card and section titles in Cinzel 600 with 0.025em tracking, and everything else in Inter, part headings and chart titles included.",
+      "Do show players with the character name: spec icon, class colour, and the surname when the first name is shared.",
+      "Do give each chart a title, a caption and a table view, and print values on the chart at bar ends and line ends.",
+      "Do colour chart series from the categorical palette or the ordinal gold, in order, or with class colours: always for a player's bar, and for lines when each one is a player of a different class.",
+      "Do separate figures with hairlines, with the label above in 0.75rem, the value in Inter 600 at 1.5rem and the hint below.",
+      "Do format numbers in French and set number columns in tabular figures.",
+      "Do draw icons inline in SVG in currentColor, on a 20-unit grid with round caps, labelled in French or hidden from screen readers.",
+      "Do fade the hidden end of a sideways scroller over 28px."
+    ],
+    "donts": [
+      "Don't imitate the game's interface. PRODUCT.md asks for the spirit of the game's UI without imitating it, so take its warmth and its title face, not its frames or textures.",
+      "Don't use class or item-quality colours for anything but a class or a quality, and don't adjust their values. A player's name beside a line of another colour stays in Muted Ink.",
+      "Don't draw a wipe or a boss still standing in red. Red is for errors, absences and destructive actions.",
+      "Don't put a box inside a Récap section card. Récap blocks group with hairlines and space.",
+      "Don't hide a value behind a tooltip. A tooltip repeats what the chart or its table already shows.",
+      "Don't let colour carry meaning alone. Kills carry \"Tué\" and a screen-reader name, roles carry an icon, statuses carry a label.",
+      "Don't put a small label above a title. A title stands alone, with its subtitle under it.",
+      "Don't use a typed character such as ✓, ✗, ✕, ▲ or → as an icon."
+    ]
+  }
+}

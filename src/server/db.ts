@@ -260,6 +260,19 @@ export const MIGRATIONS: Migration[] = [
   );
   `,
   },
+  // 5: recap of a raid, published through the API after the analysis of its logs: one JSON
+  // document per raid (sections of text, stats, tables, charts), see src/shared/recap.ts.
+  {
+    sql: `
+  CREATE TABLE raid_recaps (
+    raid_id    INTEGER PRIMARY KEY REFERENCES raids (id) ON DELETE CASCADE,
+    doc_json   TEXT NOT NULL,
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL,
+    updated_by TEXT NOT NULL
+  );
+  `,
+  },
 ]
 
 export type Db = DatabaseSync

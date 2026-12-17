@@ -202,6 +202,8 @@ export interface RaidSummary extends Raid {
   roleCounts: RoleCounts
   /** Sign-ups ticked present in the raid report (0 until the raid is closed). */
   attendedCount: number
+  /** When the recap was last published (src/shared/recap.ts), null without one. */
+  recapAt: string | null
 }
 
 export interface Signup {
@@ -226,6 +228,8 @@ export interface Signup {
 
 export interface RaidDetail extends Raid {
   signups: Signup[]
+  /** When the recap was last published (src/shared/recap.ts), null without one. */
+  recapAt: string | null
 }
 
 // ---------------------------------------------------------------------------
@@ -384,3 +388,5 @@ export type LiveEvent =
   | { type: 'strat'; raidId: number }
   /** Strategy notes of an instance changed: every raid of that instance shows them. */
   | { type: 'strat-notes'; instance: string }
+  /** The recap of a raid was published, replaced or removed. */
+  | { type: 'recap'; raidId: number }

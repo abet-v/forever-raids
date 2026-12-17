@@ -8,13 +8,15 @@ import { RAIDS } from '../../../shared/game/raids.ts'
 import type { RaidDetail } from '../../../shared/types.ts'
 import { RaidActions } from './RaidActions.tsx'
 import { LockedBadge, RaidStatusBadge } from './RaidBits.tsx'
-import { raidEnd } from './schedule.ts'
+import { raidEnd, raidPhase } from './schedule.ts'
 
 export function RaidHeader({ raid }: { raid: RaidDetail }) {
   const officer = useIsOfficer()
   const info = RAIDS[raid.instance]
   const end = raidEnd(raid)
-  const notes = info?.notes ?? []
+  // How to get there and what to bring only matters before the raid; the Strat tab keeps it.
+  const phase = raidPhase(raid)
+  const notes = phase === 'planned' || phase === 'live' ? (info?.notes ?? []) : []
 
   return (
     <section aria-labelledby="raid-title" className="rounded-card border border-line bg-surface/90 shadow-lg shadow-black/20">
@@ -22,13 +24,13 @@ export function RaidHeader({ raid }: { raid: RaidDetail }) {
         <WowIcon name={info?.icon} size="xl" className="size-10 sm:size-14" />
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
-            <h1 id="raid-title" className="font-display text-2xl font-semibold tracking-wide break-words text-ink sm:text-3xl">
+            <h1 id="raid-title" className="font-display text-xl font-semibold tracking-wide break-words text-ink sm:text-3xl">
               {raid.title}
             </h1>
             <RaidStatusBadge raid={raid} />
             {raid.signupsLocked && raid.status === 'planned' && <LockedBadge />}
           </div>
-          <p className="mt-1 text-ink-muted">
+          <p className="mt-1 text-sm text-ink-muted sm:text-base">
             {info?.nameFr ?? raid.instance} · {raid.size} joueurs
           </p>
           <p className="mt-2 text-sm text-ink">
@@ -50,9 +52,16 @@ export function RaidHeader({ raid }: { raid: RaidDetail }) {
         <div className="flex flex-col gap-3 border-t border-line px-4 py-3 text-sm sm:px-5">
           {raid.description && <p className="leading-relaxed break-words whitespace-pre-line text-ink">{raid.description}</p>}
           {notes.length > 0 && (
-            <div>
-              <h2 className="mb-1 text-xs font-semibold tracking-wider text-ink-faint uppercase">À savoir</h2>
-              <ul className="flex flex-col gap-1 text-ink-muted">
+            // Folded on phones, where it would push the tabs below the fold.
+            <details className="group" open={wideScreen()}>
+              <summary className="-mx-1 flex w-fit cursor-pointer list-none items-center gap-1.5 rounded px-1 text-xs font-semibold tracking-wider text-ink-faint uppercase select-none hover:text-ink-muted [&::-webkit-details-marker]:hidden">
+                <svg viewBox="0 0 12 12" aria-hidden="true" className="size-3 transition-transform group-open:rotate-90">
+                  <path d="M4.5 2.5 8 6l-3.5 3.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+                À savoir
+                <span className="font-normal tracking-normal normal-case group-open:hidden">({notes.length})</span>
+              </summary>
+              <ul className="mt-1 flex flex-col gap-1 text-ink-muted">
                 {notes.map((note) => (
                   <li key={note} className="flex gap-2">
                     <span aria-hidden="true" className="mt-[0.55rem] size-1 shrink-0 rounded-full bg-gold/70" />
@@ -60,7 +69,7 @@ export function RaidHeader({ raid }: { raid: RaidDetail }) {
                   </li>
                 ))}
               </ul>
-            </div>
+            </details>
           )}
         </div>
       )}
@@ -68,4 +77,9 @@ export function RaidHeader({ raid }: { raid: RaidDetail }) {
       {officer && <RaidActions raid={raid} />}
     </section>
   )
+}
+
+/** Notes start open from a tablet up. */
+function wideScreen(): boolean {
+  return typeof window !== 'undefined' && window.matchMedia?.('(min-width: 640px)').matches === true
 }

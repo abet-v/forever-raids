@@ -1,26 +1,22 @@
-// "Bilan" of a raid. Officers tick who came, the bosses killed, add the logs and a report,
-// then close the raid (saving again later just updates it). Everyone else reads it.
+// Report of a raid ("bilan"), filled by officers in the Récap tab: who came, the bosses killed,
+// the logs and a few words, then the raid is closed (saving again later just updates it).
 
 import { useId, useState, type FormEvent } from 'react'
-import { api, invalidateRaid, useApiMutation, useIsOfficer, type CloseRaidInput } from '../../api.ts'
+import { api, invalidateRaid, useApiMutation, type CloseRaidInput } from '../../api.ts'
 import { Badge, Button, Card, ErrorBox, Field, Input, Textarea, clsx, useToast } from '../../components/ui.tsx'
 import { CharacterName, StatusBadge } from '../../components/wow.tsx'
 import { pluralize } from '../../lib/format.ts'
 import { RAIDS, type BossInfo } from '../../../shared/game/raids.ts'
 import type { RaidDetail, Signup } from '../../../shared/types.ts'
-import { ExternalIcon } from './icons.tsx'
 import { invalidateRaidPeople } from './mutations.ts'
-import { defaultAttended, isPresentStatus, logUrlError, reportChanges, type ReportFields } from './roster.ts'
+import { defaultAttended, logUrlError, reportChanges, type ReportFields } from './roster.ts'
 import { raidPhase } from './schedule.ts'
 
-export function ReportTab({ raid }: { raid: RaidDetail }) {
-  const officer = useIsOfficer()
-  // The form is seeded once: live updates (another officer locking the raid...) must not wipe
-  // what is being typed. Sign-ups added meanwhile still show up with their default.
-  return officer ? <ReportForm raid={raid} /> : <ReportView raid={raid} />
-}
-
-function ReportForm({ raid }: { raid: RaidDetail }) {
+/**
+ * The officers' form. The form is seeded once: live updates (another officer locking the raid...)
+ * must not wipe what is being typed. Sign-ups added meanwhile still show up with their default.
+ */
+export function ReportForm({ raid, onSaved, onCancel }: { raid: RaidDetail; onSaved?: () => void; onCancel?: () => void }) {
   const toast = useToast()
   const uid = useId()
   const bosses = RAIDS[raid.instance]?.bosses ?? []
@@ -77,6 +73,7 @@ function ReportForm({ raid }: { raid: RaidDetail }) {
         onSuccess: () => {
           setSeed((prev) => ({ ...prev, ...changes }))
           toast.ok(done ? 'Bilan enregistré' : 'Raid clôturé. GG à tous !')
+          onSaved?.()
         },
       },
     )
@@ -203,6 +200,11 @@ function ReportForm({ raid }: { raid: RaidDetail }) {
         {!done && (
           <p className="text-sm text-ink-muted">Le raid passera en « Terminé » et la présence comptera dans les stats.</p>
         )}
+        {onCancel && (
+          <Button variant="ghost" onClick={onCancel}>
+            Annuler
+          </Button>
+        )}
         <Button type="submit" variant="primary" loading={close.isPending}>
           {done ? 'Enregistrer le bilan' : 'Clôturer le raid'}
         </Button>
@@ -211,77 +213,14 @@ function ReportForm({ raid }: { raid: RaidDetail }) {
   )
 }
 
-function ReportView({ raid }: { raid: RaidDetail }) {
-  const bosses = RAIDS[raid.instance]?.bosses ?? []
-  const killed = new Set(raid.bossesKilled)
-  const pointed = raid.signups.some((su) => su.attended != null)
-  // Without attendance data, fall back to who planned to come.
-  const present = pointed
-    ? raid.signups.filter((su) => su.attended === true)
-    : raid.signups.filter((su) => isPresentStatus(su.status))
-  const killedCount = bosses.filter((b) => killed.has(b.key)).length
-
-  if (raid.status !== 'done')
-    return <p className="py-8 text-center text-sm text-ink-muted">Le bilan sera publié après le raid.</p>
-
+/** Bosses of the instance in order, killed ones lit; `columns` spreads a long list on wide screens. */
+export function BossList({ bosses, killed, columns }: { bosses: BossInfo[]; killed: Set<string>; columns?: boolean }) {
   return (
-    <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,20rem)]">
-      <div className="flex flex-col gap-5">
-        <Card
-          title="Présents"
-          subtitle={
-            pointed
-              ? pluralize(present.length, 'joueur', 'joueurs')
-              : `${pluralize(present.length, 'inscrit', 'inscrits')} (présence non pointée)`
-          }
-        >
-          {present.length === 0 ? (
-            <p className="text-sm text-ink-muted">Personne n’a été pointé présent.</p>
-          ) : (
-            <ul className="grid grid-cols-1 gap-x-4 gap-y-1 sm:grid-cols-2 xl:grid-cols-3">
-              {present.map((su) => (
-                <li key={su.id} className="min-w-0">
-                  <CharacterName character={su.character} spec={su.spec} className="max-w-full" />
-                </li>
-              ))}
-            </ul>
-          )}
-        </Card>
-        {raid.report && (
-          <Card title="Compte rendu">
-            <p className="text-sm leading-relaxed break-words whitespace-pre-line text-ink">{raid.report}</p>
-          </Card>
-        )}
-      </div>
-      <div className="flex flex-col gap-5">
-        {bosses.length > 0 && (
-          <Card title="Boss" subtitle={`${killedCount} / ${bosses.length} tués`}>
-            <BossList bosses={bosses} killed={killed} />
-          </Card>
-        )}
-        <Card title="Logs">
-          {raid.logUrl ? (
-            <a
-              href={raid.logUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center gap-1.5 text-sm break-all text-gold hover:underline"
-            >
-              Ouvrir les logs
-              <ExternalIcon className="size-3.5" />
-            </a>
-          ) : (
-            <p className="text-sm text-ink-faint">Pas de logs pour ce raid.</p>
-          )}
-        </Card>
-      </div>
-    </div>
-  )
-}
-
-function BossList({ bosses, killed }: { bosses: BossInfo[]; killed: Set<string> }) {
-  return (
-    <ul className="flex flex-col gap-1 text-sm">
+    <ul
+      className={clsx('grid grid-cols-1 gap-x-6 gap-y-1 text-sm', columns && 'sm:grid-flow-col sm:grid-cols-2')}
+      // Two columns read top to bottom: the first half of the bosses on the left, in their order.
+      style={columns ? { gridTemplateRows: `repeat(${Math.ceil(bosses.length / 2)}, auto)` } : undefined}
+    >
       {bosses.map((b) => {
         const down = killed.has(b.key)
         return (

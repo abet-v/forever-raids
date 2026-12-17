@@ -2,6 +2,7 @@
 
 import { useEffect, type ReactNode } from 'react'
 import clsx from 'clsx'
+import { useCharacters } from '../api.ts'
 import { scheduleWowheadRefresh, wowheadData } from '../lib/wowhead.ts'
 import { wowheadUrl } from '../../shared/armory.ts'
 import { CLASSES } from '../../shared/game/classes.ts'
@@ -83,9 +84,39 @@ export function specLabel(spec: SpecKey): string {
   return info ? `${info.nameFr}` : spec
 }
 
+const ambiguousCache = new WeakMap<readonly Pick<Character, 'name'>[], Set<string>>()
+
 /**
- * Character name in its class colour. Clicking opens the character panel (gear, history)
- * unless `static` is set.
+ * First names several roster characters share: Forever names are a first name and a surname,
+ * and "Le Pape", "Le Cassoulet" would otherwise all show as "Le".
+ */
+export function ambiguousFirstNames(list: readonly Pick<Character, 'name'>[]): Set<string> {
+  let set = ambiguousCache.get(list)
+  if (set) return set
+  const seen = new Set<string>()
+  set = new Set()
+  for (const c of list) {
+    const key = c.name.toLocaleLowerCase('fr')
+    if (seen.has(key)) set.add(key)
+    else seen.add(key)
+  }
+  ambiguousCache.set(list, set)
+  return set
+}
+
+/** A character's name as the site shows it: the first name, with the surname when it is shared. */
+export function characterLabel(
+  character: Pick<Character, 'name' | 'surname'>,
+  roster: readonly Pick<Character, 'name'>[] | undefined,
+): string {
+  const full = !!character.surname && !!roster && ambiguousFirstNames(roster).has(character.name.toLocaleLowerCase('fr'))
+  return full ? `${character.name} ${character.surname}` : character.name
+}
+
+/**
+ * Character name in its class colour, with the surname when another character of the roster
+ * has the same first name. Clicking opens the character panel (gear, history) unless `static`
+ * is set.
  */
 export function CharacterName({
   character,
@@ -106,11 +137,14 @@ export function CharacterName({
   suffix?: ReactNode
 }) {
   const drawer = useCharacterDrawer()
+  const roster = useCharacters().data
+  // With showSurname the surname follows in its own colour.
+  const label = showSurname ? character.name : characterLabel(character, roster)
   const content = (
     <>
       {showIcon && <SpecIcon spec={spec ?? character.spec} size="sm" />}
       <span className="truncate font-semibold" style={{ color: classColor(character.class) }}>
-        {character.name}
+        {label}
       </span>
       {showSurname && character.surname && <span className="truncate text-ink-faint">{character.surname}</span>}
       {suffix}
@@ -121,7 +155,7 @@ export function CharacterName({
     <button
       type="button"
       onClick={() => drawer.open(character.id)}
-      title={`Voir ${character.name} (stuff, historique)`}
+      title={`Voir ${label} (stuff, historique)`}
       className={clsx(
         'inline-flex min-w-0 items-center gap-1.5 rounded-md text-left underline-offset-4 hover:underline focus-visible:underline',
         className,

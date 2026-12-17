@@ -798,13 +798,20 @@ export class Repo {
       if (PRESENT_STATUSES.includes(status)) entry.roleCounts[roleOf(String(row.spec))] += 1
       if (Number(row.attended) === 1) entry.attendedCount += 1
     }
-    return raids.map((r) => ({ ...r, ...counts.get(r.id)! }))
+    const recaps = new Map(
+      this.all(
+        `SELECT raid_id, updated_at FROM raid_recaps WHERE raid_id IN (${ids.map((_, i) => `$r${i}`).join(', ')})`,
+        Object.fromEntries(ids.map((id, i) => [`r${i}`, id])),
+      ).map((row) => [Number(row.raid_id), String(row.updated_at)]),
+    )
+    return raids.map((r) => ({ ...r, ...counts.get(r.id)!, recapAt: recaps.get(r.id) ?? null }))
   }
 
   getRaidDetail(id: number): RaidDetail | null {
     const raid = this.getRaid(id)
     if (!raid) return null
-    return { ...raid, signups: this.listSignups(id) }
+    const recap = this.get('SELECT updated_at FROM raid_recaps WHERE raid_id = $id', { id })
+    return { ...raid, signups: this.listSignups(id), recapAt: recap ? String(recap.updated_at) : null }
   }
 
   private validateRaidFields(instance: string, size: number, title: string): void {

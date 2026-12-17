@@ -32,6 +32,7 @@ import type {
   LootPreview,
   RaidLoot,
 } from '../shared/loot.ts'
+import type { RaidRecap } from '../shared/recap.ts'
 import type { AssignmentRow, RaidStrat, StratNote } from '../shared/strat.ts'
 
 export class ApiError extends Error {
@@ -264,6 +265,10 @@ export const api = {
   setStratNote: (instance: string, section: string, text: string | null) =>
     request<StratNote>('PUT', `/strat/${encodeURIComponent(instance)}/${encodeURIComponent(section)}`, { text }),
 
+  /** The raid's recap, null when none was published. Officers publish through scripts/recap.ts. */
+  raidRecap: (raidId: number) => request<RaidRecap | null>('GET', `/raids/${raidId}/recap`),
+  deleteRecap: (raidId: number) => request<{ ok: true; removed: boolean }>('DELETE', `/raids/${raidId}/recap`),
+
   settings: () => request<Settings>('GET', '/settings'),
   updateSettings: (patch: Partial<Settings>) => request<Settings>('PUT', '/settings', patch),
   discordChannels: () => request<DiscordChannel[]>('GET', '/discord/channels'),
@@ -296,6 +301,7 @@ export const qk = {
   lootOverview: ['loot', 'all'] as const,
   stratAll: ['strat'] as const,
   raidStrat: (raidId: number) => ['strat', raidId] as const,
+  raidRecap: (raidId: number) => ['recap', raidId] as const,
 }
 
 export function useConfig() {
@@ -383,6 +389,10 @@ export function useLootOverview() {
 
 export function useRaidStrat(raidId: number, enabled = true) {
   return useQuery({ queryKey: qk.raidStrat(raidId), queryFn: () => api.raidStrat(raidId), enabled })
+}
+
+export function useRaidRecap(raidId: number, enabled = true) {
+  return useQuery({ queryKey: qk.raidRecap(raidId), queryFn: () => api.raidRecap(raidId), enabled })
 }
 
 /** Every loot read: a raid's tab, character pages and the /butin stats. */
@@ -513,6 +523,11 @@ export function listenLiveUpdates(qc: QueryClient): () => void {
         case 'strat-notes':
           // Every raid of the instance shows these notes.
           void qc.invalidateQueries({ queryKey: qk.stratAll })
+          break
+        case 'recap':
+          void qc.invalidateQueries({ queryKey: qk.raidRecap(e.raidId) })
+          // The raid and the history lists say whether it has one.
+          invalidateRaid(qc, e.raidId)
           break
         case 'settings':
           void qc.invalidateQueries({ queryKey: qk.config })

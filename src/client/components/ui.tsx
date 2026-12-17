@@ -12,10 +12,12 @@ import {
   useRef,
   useState,
   type ButtonHTMLAttributes,
+  type CSSProperties,
   type InputHTMLAttributes,
   type KeyboardEvent as ReactKeyboardEvent,
   type ReactElement,
   type ReactNode,
+  type RefObject,
   type SelectHTMLAttributes,
   type TextareaHTMLAttributes,
 } from 'react'
@@ -196,6 +198,40 @@ export function ErrorBox({ error, className }: { error: unknown; className?: str
 // ---------------------------------------------------------------------------
 // Tabs (controlled; pages map them to the URL)
 
+/** Width of the fade at a sideways scroller's hidden end. */
+const FADE_PX = 28
+
+/**
+ * Fades the ends of a sideways scroller (tab bar, wide table) that hide content, so a phone
+ * shows there is more to scroll. Returns the style to put on the scroller.
+ */
+export function useEdgeFade(ref: RefObject<HTMLElement | null>, deps: readonly unknown[] = []): CSSProperties | undefined {
+  const [hidden, setHidden] = useState({ start: false, end: false })
+  useEffect(() => {
+    const el = ref.current
+    if (!el) return
+    const update = () => {
+      const start = el.scrollLeft > 2
+      const end = el.scrollLeft + el.clientWidth < el.scrollWidth - 2
+      setHidden((prev) => (prev.start === start && prev.end === end ? prev : { start, end }))
+    }
+    update()
+    el.addEventListener('scroll', update, { passive: true })
+    // The scroller's own size, and its content's (fonts and icons arrive late).
+    const ro = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(update)
+    ro?.observe(el)
+    if (el.firstElementChild) ro?.observe(el.firstElementChild)
+    return () => {
+      el.removeEventListener('scroll', update)
+      ro?.disconnect()
+    }
+    // The caller's deps say when its content changes.
+  }, [ref, ...deps])
+  if (!hidden.start && !hidden.end) return undefined
+  const mask = `linear-gradient(to right, ${hidden.start ? 'transparent' : 'black'}, black ${FADE_PX}px, black calc(100% - ${FADE_PX}px), ${hidden.end ? 'transparent' : 'black'})`
+  return { maskImage: mask, WebkitMaskImage: mask }
+}
+
 export interface TabItem<K extends string> {
   key: K
   label: ReactNode
@@ -215,16 +251,17 @@ export function Tabs<K extends string>({
 }) {
   const refs = useRef<Record<string, HTMLButtonElement | null>>({})
   const listRef = useRef<HTMLDivElement>(null)
+  const fade = useEdgeFade(listRef, [items.length])
   // A bar wider than the screen (five tabs on a phone) scrolls sideways: keep the active tab
-  // in view, without scrolling the page itself as scrollIntoView would.
+  // in view, clear of the faded ends, without scrolling the page itself as scrollIntoView would.
   useEffect(() => {
     const list = listRef.current
     const tab = refs.current[value]
     if (!list || !tab) return
     const outer = list.getBoundingClientRect()
     const inner = tab.getBoundingClientRect()
-    if (inner.left < outer.left) list.scrollLeft -= outer.left - inner.left + 8
-    else if (inner.right > outer.right) list.scrollLeft += inner.right - outer.right + 8
+    if (inner.left < outer.left + FADE_PX) list.scrollLeft -= outer.left + FADE_PX - inner.left
+    else if (inner.right > outer.right - FADE_PX) list.scrollLeft += inner.right - outer.right + FADE_PX
   }, [value])
   const onKeyDown = (e: React.KeyboardEvent) => {
     const idx = items.findIndex((i) => i.key === value)
@@ -244,6 +281,7 @@ export function Tabs<K extends string>({
       role="tablist"
       onKeyDown={onKeyDown}
       className={clsx('scrollbar-thin -mx-1 flex gap-1 overflow-x-auto border-b border-line px-1', className)}
+      style={fade}
     >
       {items.map((item) => {
         const active = item.key === value

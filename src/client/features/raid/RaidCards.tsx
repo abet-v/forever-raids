@@ -84,12 +84,14 @@ export function PastRaidRow({ raid, showInstance = true }: { raid: RaidSummary; 
   const info = RAIDS[raid.instance]
   const { killed, total } = bossProgress(raid)
   const cancelled = raid.status === 'cancelled'
-  const href = raid.status === 'done' ? `/raids/${raid.id}/bilan` : `/raids/${raid.id}`
+  // A done raid opens on its recap (the raid's default tab).
+  const href = `/raids/${raid.id}`
   const facts: ReactNode[] = [<time dateTime={raid.startsAt}>{formatDay(raid.startsAt)}</time>]
   if (showInstance) facts.push(info?.nameFr ?? raid.instance)
   // A cancelled raid has no attendance nor kills worth showing.
   if (!cancelled) facts.push(pluralize(attendedOf(raid), 'présent', 'présents'))
   if (!cancelled && total > 0) facts.push(`${killed}/${total} boss`)
+  if (raid.recapAt) facts.push(<span className="font-medium text-gold">Récap</span>)
   if (raid.logUrl)
     facts.push(
       <a
