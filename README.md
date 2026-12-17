@@ -12,6 +12,9 @@ Site d'organisation des raids de la guilde sur **WoW Forever** :
   assignations du raid précédent de la même instance, boss par boss, tant qu'on ne les change pas ;
 - fiche de chaque personnage : stuff porté avec infobulles Wowhead, spé détectée, présence, historique ;
 - **historique** des raids passés : présence notée, boss tués, lien des logs, compte rendu ;
+- onglet **Récap** des raids terminés : le récit de la soirée publié après l'analyse des logs (chiffres, essais sur
+  chaque boss, courbes, classements, ce qu'il faut changer), avec les présents et le mot des officiers. Il se
+  publie par l'API avec `npm run recap` (voir [docs/recap-api.md](docs/recap-api.md)) ;
 - **bot Discord** : annonce des raids avec boutons d'inscription, choix du perso et de la spé, rappels avant le raid, événement Discord optionnel ;
 - **add-on en jeu** BigoutsNaddon (`/fraid`) pour importer son stuff quand l'armurerie n'est pas disponible ;
 - **butin** : en raid, l'add-on (`/butin`) annonce les jets, lit les réservations softres.it et attribue les objets.

@@ -1,35 +1,35 @@
 // Raid page: header with the officer actions, then tabs kept in the URL:
-// /raids/:id (Inscriptions), /raids/:id/compo, /raids/:id/groupes, /raids/:id/strat,
-// /raids/:id/bilan, /raids/:id/butin.
+// /raids/:id/inscriptions, /compo, /groupes, /strat, /recap, /butin. /raids/:id shows the raid's
+// default tab: the sign-ups, or the recap once the raid is done.
 
 import { lazy, Suspense, useEffect } from 'react'
 import { Link, useLocation, useParams } from 'wouter'
 import { useQueryClient } from '@tanstack/react-query'
-import { ApiError, qk, useConfig, useIsOfficer, useRaid, useRaidLoot } from '../api.ts'
+import { ApiError, qk, useConfig, useIsOfficer, useRaid, useRaidLoot, useRaidRecap } from '../api.ts'
 import { EmptyState, ErrorBox, Loading, Tabs, clsx, type TabItem } from '../components/ui.tsx'
 import type { RaidDetail } from '../../shared/types.ts'
 import { ArrowLeftIcon } from '../features/raid/icons.tsx'
 import { RefreshError } from '../features/raid/RaidBits.tsx'
 import { RaidHeader } from '../features/raid/RaidHeader.tsx'
-import { ReportTab } from '../features/raid/ReportTab.tsx'
 import { isPresentStatus } from '../features/raid/roster.ts'
 import { raidPhase } from '../features/raid/schedule.ts'
 import { SignupTab } from '../features/raid/SignupTab.tsx'
 import { TabBoundary } from '../features/raid/TabBoundary.tsx'
-import { canSeeReport, hasStrat, resolveTab, tabHref, type RaidTab } from '../features/raid/tabs.ts'
+import { canSeeReport, defaultTab, hasStrat, resolveTab, tabHref, type RaidTab } from '../features/raid/tabs.ts'
 
 // The composition and group tabs carry their own heavier code (drag and drop): load on demand.
 const CompoTab = lazy(() => import('../features/raid/CompoTab.tsx').then((m) => ({ default: m.CompoTab })))
 const GroupsTab = lazy(() => import('../features/raid/GroupsTab.tsx').then((m) => ({ default: m.GroupsTab })))
 const RaidLootTab = lazy(() => import('../features/loot/RaidLootTab.tsx').then((m) => ({ default: m.RaidLootTab })))
 const StratTab = lazy(() => import('../features/strat/StratTab.tsx').then((m) => ({ default: m.StratTab })))
+const RecapTab = lazy(() => import('../features/recap/RecapTab.tsx').then((m) => ({ default: m.RecapTab })))
 
 const TAB_LABELS: Record<RaidTab, string> = {
   inscriptions: 'Inscriptions',
   compo: 'Compo',
   groupes: 'Groupes',
   strat: 'Strat',
-  bilan: 'Bilan',
+  recap: 'Récap',
   butin: 'Butin',
 }
 
@@ -103,7 +103,10 @@ function RaidView({ raid, tabParam }: { raid: RaidDetail; tabParam: string | und
   // While the loot loads, a link to the loot tab waits for it instead of falling back.
   const lootVisible = officer || hasLoot || (tabParam === 'butin' && loot.isPending)
   const stratVisible = hasStrat(raid)
-  const tab = resolveTab(tabParam, reportVisible, lootVisible, stratVisible)
+  const home = defaultTab(raid, reportVisible)
+  const tab = resolveTab(tabParam, reportVisible, lootVisible, stratVisible, home)
+  // Asks for the recap while its tab's code downloads, not after.
+  useRaidRecap(raid.id, tab === 'recap')
   const present = raid.signups.filter((s) => isPresentStatus(s.status)).length
   const phase = raidPhase(raid)
   const fromHistory = phase === 'done' || phase === 'cancelled' || phase === 'unclosed'
@@ -139,7 +142,7 @@ function RaidView({ raid, tabParam }: { raid: RaidDetail; tabParam: string | und
     { key: 'groupes', label: TAB_LABELS.groupes },
   ]
   if (stratVisible) items.push({ key: 'strat', label: TAB_LABELS.strat })
-  if (reportVisible) items.push({ key: 'bilan', label: TAB_LABELS.bilan })
+  if (reportVisible) items.push({ key: 'recap', label: TAB_LABELS.recap })
   if (lootVisible) items.push({ key: 'butin', label: TAB_LABELS.butin })
 
   return (
@@ -155,7 +158,7 @@ function RaidView({ raid, tabParam }: { raid: RaidDetail; tabParam: string | und
       <RaidHeader raid={raid} />
 
       <div>
-        <Tabs items={items} value={tab} onChange={(key) => navigate(tabHref(raid.id, key))} />
+        <Tabs items={items} value={tab} onChange={(key) => navigate(tabHref(raid.id, key, home))} />
         <div role="tabpanel" aria-label={TAB_LABELS[tab]} className="pt-5">
           <TabBoundary resetKey={tab}>
             <Suspense fallback={<Loading />}>
@@ -163,7 +166,7 @@ function RaidView({ raid, tabParam }: { raid: RaidDetail; tabParam: string | und
               {tab === 'compo' && <CompoTab raid={raid} />}
               {tab === 'groupes' && <GroupsTab raid={raid} />}
               {tab === 'strat' && <StratTab raid={raid} />}
-              {tab === 'bilan' && <ReportTab raid={raid} />}
+              {tab === 'recap' && <RecapTab raid={raid} />}
               {tab === 'butin' && <RaidLootTab raid={raid} />}
             </Suspense>
           </TabBoundary>

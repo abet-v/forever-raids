@@ -27,6 +27,8 @@ import { MAX_QUERY_LENGTH, MAX_SUGGESTIONS } from './gear/name-search.ts'
 import { normalizeName, parseFullName } from './names.ts'
 import { decodeLootCode } from './loot/code.ts'
 import { LootStore } from './loot/store.ts'
+import { recapDocumentSchema } from './recap/schema.ts'
+import { RecapStore } from './recap/store.ts'
 import { StratStore } from './strat/store.ts'
 import type { Repo } from './repo.ts'
 import type { DiscordService, GearService } from './services.ts'
@@ -318,6 +320,7 @@ export function createApp(deps: AppDeps) {
   const emit = (e: LiveEvent) => bus.emit(e)
   const loot = new LootStore(repo, { timeZone: config.timezone })
   const strat = new StratStore(repo)
+  const recaps = new RecapStore(repo)
   const lootItemsAskedAt = new Map<number, number>()
 
   app.onError((err, c) => {
@@ -586,6 +589,27 @@ export function createApp(deps: AppDeps) {
     const note = strat.setNote(instance, c.req.param('section'), text, actorOf(c))
     emit({ type: 'strat-notes', instance })
     return c.json(note)
+  })
+
+  // ---- recap: what happened, published by an officer after the analysis of the logs -------
+
+  /** The raid's recap, null when none was published (404 when the raid does not exist). */
+  api.get('/raids/:id/recap', (c) => c.json(recaps.get(param(c, 'id'))))
+
+  /** Publishes or replaces the whole recap (src/shared/recap.ts, docs/recap-api.md). */
+  api.put('/raids/:id/recap', requireOfficer(), async (c) => {
+    const raidId = param(c, 'id')
+    const doc = await readJson(c, recapDocumentSchema)
+    const recap = recaps.put(raidId, doc, actorOf(c))
+    emit({ type: 'recap', raidId })
+    return c.json(recap)
+  })
+
+  api.delete('/raids/:id/recap', requireOfficer(), (c) => {
+    const raidId = param(c, 'id')
+    const removed = recaps.delete(raidId, actorOf(c))
+    if (removed) emit({ type: 'recap', raidId })
+    return c.json({ ok: true, removed })
   })
 
   // ---- sign-ups --------------------------------------------------------------

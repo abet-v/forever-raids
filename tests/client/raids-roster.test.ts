@@ -218,7 +218,7 @@ describe('raid tabs', () => {
     expect(canSeeReport({ status: 'planned' }, false)).toBe(false)
     expect(canSeeReport({ status: 'done' }, false)).toBe(true)
     expect(resolveTab('bilan', false)).toBe('inscriptions')
-    expect(resolveTab('bilan', true)).toBe('bilan')
+    expect(resolveTab('bilan', true)).toBe('recap')
   })
 })
 
