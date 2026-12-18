@@ -37,6 +37,16 @@ export function raiderIoUrl(name: string, surname: string | null | undefined, re
   return `https://forever.raiderio.com/characters/${region}/${raiderIoRealm(ruleset)}/${encodeURIComponent(`${name} ${surname}`)}`
 }
 
+/**
+ * Warcraft Logs Forever character page, in French. Its servers are the rulesets, with the same
+ * slugs as our config ("Roleplay PvP" is roleplay-pvp), and it finds a character by the full
+ * name, space kept. A character with no public log gets Warcraft Logs' "not found" page.
+ */
+export function warcraftLogsUrl(name: string, surname: string | null | undefined, region = 'eu', ruleset = 'normal'): string | null {
+  if (!surname) return null
+  return `https://fr.forever.warcraftlogs.com/character/${region}/${ruleset.trim().toLowerCase()}/${encodeURIComponent(`${name} ${surname}`)}`
+}
+
 /** Wowhead Forever page of an item or spell, in French. */
 export function wowheadUrl(type: 'item' | 'spell', id: number): string {
   return `https://www.wowhead.com/forever/fr/${type}=${id}`
