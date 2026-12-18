@@ -2,7 +2,7 @@
 
 import type { ReactNode } from 'react'
 import { Link } from 'wouter'
-import { armoryUrl, raiderIoUrl } from '../../../shared/armory.ts'
+import { armoryUrl, raiderIoUrl, warcraftLogsUrl } from '../../../shared/armory.ts'
 import { CLASSES } from '../../../shared/game/classes.ts'
 import { SPECS } from '../../../shared/game/specs.ts'
 import type { CharacterDetail, PublicConfig } from '../../../shared/types.ts'
@@ -40,7 +40,9 @@ export function CharacterHeader({
   const offspec = c.offspec ? SPECS[c.offspec] : null
   const region = config?.region ?? 'eu'
   const armory = armoryUrl(c.name, c.surname, region)
-  const raiderIo = raiderIoUrl(c.name, c.surname, region, config?.armory.ruleset ?? 'normal')
+  const ruleset = config?.armory.ruleset ?? 'normal'
+  const raiderIo = raiderIoUrl(c.name, c.surname, region, ruleset)
+  const warcraftLogs = warcraftLogsUrl(c.name, c.surname, region, ruleset)
   const linked = !!c.discordUserId
 
   // Grid: the icon sits beside the name and specs; facts and links take the full width on
@@ -102,7 +104,10 @@ export function CharacterHeader({
       <div className="col-span-2 flex flex-wrap items-center gap-2 sm:col-span-1 sm:col-start-2 sm:mt-3">
         {armory && <ExternalLink href={armory}>Armurerie</ExternalLink>}
         {raiderIo && <ExternalLink href={raiderIo}>Raider.IO</ExternalLink>}
-        {!c.surname && <p className="text-xs text-ink-faint">Ajoute son nom de famille pour les liens armurerie et Raider.IO.</p>}
+        {warcraftLogs && <ExternalLink href={warcraftLogs}>Warcraft Logs</ExternalLink>}
+        {!c.surname && (
+          <p className="text-xs text-ink-faint">Ajoute son nom de famille pour les liens armurerie, Raider.IO et Warcraft Logs.</p>
+        )}
         {pageHref && (
           <Link href={pageHref} onClick={onNavigate} className={`${buttonLinkClass} ml-auto`}>
             Ouvrir la fiche
