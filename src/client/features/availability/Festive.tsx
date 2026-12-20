@@ -5,12 +5,15 @@
 
 import type { CSSProperties, ReactNode } from 'react'
 import { clsx } from '../../components/ui.tsx'
+import type { HolidayWeek } from './week.ts'
 
 // Christmas colours live here, not in the design tokens: they decorate this banner and nothing else.
 const BERRY = '#d0473f'
 const LEAF = '#3f8f5a'
 const LEAF_VEIN = '#2b6640'
-const BULBS = ['#f1c96b', BERRY, '#5fae6e', '#67aee6']
+const SPARK = '#f1c96b'
+const NIGHT = '#67aee6'
+const BULBS = [SPARK, BERRY, '#5fae6e', NIGHT]
 
 /** Bulbs along the wire: fewer on phones (every other one is hidden). */
 const BULB_COUNT = 16
@@ -153,6 +156,73 @@ export function Holly({ className }: { className?: string }) {
       ))}
     </svg>
   )
+}
+
+/** Two bursts of fireworks, gold and blue: the New Year week's mark. */
+export function Fireworks({ className }: { className?: string }) {
+  const burst = (cx: number, cy: number, r: number, rays: number, color: string) =>
+    Array.from({ length: rays }, (_, i) => {
+      const a = (i / rays) * Math.PI * 2 - Math.PI / 2
+      const p = (k: number) => `${(cx + Math.cos(a) * r * k).toFixed(2)} ${(cy + Math.sin(a) * r * k).toFixed(2)}`
+      const [tx, ty] = p(1.25).split(' ')
+      return (
+        <g key={`${cx}-${i}`}>
+          <path d={`M${p(0.4)}L${p(1)}`} stroke={color} strokeWidth="1.7" strokeLinecap="round" />
+          <circle cx={tx} cy={ty} r="1" fill={color} />
+        </g>
+      )
+    })
+  return (
+    <svg viewBox="0 0 40 36" className={className} aria-hidden="true" focusable="false">
+      {burst(15, 15, 10, 10, SPARK)}
+      {burst(31, 25, 5.5, 8, NIGHT)}
+      <circle cx="15" cy="15" r="1.6" fill={SPARK} />
+      <circle cx="31" cy="25" r="1.1" fill={NIGHT} />
+    </svg>
+  )
+}
+
+/**
+ * How a week shows on the page, so the two weeks side by side in time never look alike: red and
+ * holly for Christmas week, night blue and fireworks for New Year's, the plain look otherwise.
+ * Literal class names, for Tailwind to find them.
+ */
+export interface WeekLook {
+  /** The week's banner: left edge and tint. */
+  banner: string
+  /** The week's cards: top edge. */
+  card: string
+  /** The week's name. */
+  name: string
+  /** The chip that leads to the week. */
+  chip: string
+  icon: (className: string) => ReactNode
+}
+
+export function weekLook(kind: HolidayWeek | null): WeekLook {
+  if (kind === 'christmas')
+    return {
+      banner: 'border-l-[#d0473f] bg-[#d0473f]/10',
+      card: 'border-t-2 border-t-[#d0473f]',
+      name: 'text-[#ef8075]',
+      chip: 'border-[#d0473f]/60 bg-[#d0473f]/10 hover:bg-[#d0473f]/20',
+      icon: (className) => <Holly className={className} />,
+    }
+  if (kind === 'newyear')
+    return {
+      banner: 'border-l-[#67aee6] bg-[#67aee6]/10',
+      card: 'border-t-2 border-t-[#67aee6]',
+      name: 'text-[#8fc6f0]',
+      chip: 'border-[#67aee6]/60 bg-[#67aee6]/10 hover:bg-[#67aee6]/20',
+      icon: (className) => <Fireworks className={className} />,
+    }
+  return {
+    banner: 'border-l-gold/70 bg-surface/90',
+    card: '',
+    name: 'text-gold',
+    chip: 'border-line-strong bg-surface-2 hover:bg-surface-3',
+    icon: () => null,
+  }
 }
 
 /** A six-branch snowflake, for small festive marks. */

@@ -7,6 +7,7 @@ import {
   DAYS_PER_WEEK,
   SLOT_COUNT,
   addDays,
+  addWeeks,
   daysBetween,
   slotOf,
   type SlotAnswer,
@@ -36,6 +37,8 @@ const at = (date: string) => Date.parse(`${date}T00:00:00Z`)
 const weekdayShortFmt = new Intl.DateTimeFormat('fr-FR', { weekday: 'short', timeZone: 'UTC' })
 const weekdayLongFmt = new Intl.DateTimeFormat('fr-FR', { weekday: 'long', timeZone: 'UTC' })
 const dayMonthFmt = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short', timeZone: 'UTC' })
+/** "5 janv." that never breaks between the day and the month. */
+const dayMonth = (date: string) => dayMonthFmt.format(at(date)).replace(' ', '\u00a0')
 const longDayFmt = new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' })
 const shortDayFmt = new Intl.DateTimeFormat('fr-FR', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' })
 
@@ -64,11 +67,12 @@ export function formatLongDay(date: string): string {
   return longDayFmt.format(at(date))
 }
 
-/** "23 – 29 déc.", "30 déc. – 5 janv.": the Wednesday to the Tuesday of a week. */
-export function weekRange(week: string): string {
-  const last = addDays(week, DAYS_PER_WEEK - 1)
+/** "23 – 29 déc.", "30 déc. – 5 janv.": the Wednesday to the Tuesday of a week (or of several). */
+export function weekRange(week: string, weeks = 1): string {
+  const last = addDays(week, DAYS_PER_WEEK * weeks - 1)
   const sameMonth = week.slice(0, 7) === last.slice(0, 7)
-  return `${sameMonth ? dayOfMonth(week) : dayMonthFmt.format(at(week))} – ${dayMonthFmt.format(at(last))}`
+  // No line break inside a date, nor before the dash.
+  return `${sameMonth ? dayOfMonth(week) : dayMonth(week)}\u00a0– ${dayMonth(last)}`
 }
 
 /** "Cette semaine", "Semaine prochaine", "Dans 3 semaines", "Semaine dernière", "Il y a 2 semaines". */
@@ -104,12 +108,72 @@ export function slotNote(date: string, kind: SlotKind): string | null {
   return kind === 'evening' && Object.hasOwn(EVENING_NOTES, date.slice(5)) ? EVENING_NOTES[date.slice(5)]! : null
 }
 
+export type HolidayWeek = 'christmas' | 'newyear'
+
+const HOLIDAY_WEEKS: Record<HolidayWeek, { name: string; short: string }> = {
+  christmas: { name: 'Semaine de Noël', short: 'Noël' },
+  newyear: { name: 'Semaine du Nouvel An', short: 'Nouvel An' },
+}
+
+/** The holiday a week holds: 25 December or 1 January. */
+export function holidayWeekKind(week: string): HolidayWeek | null {
+  const dates = Array.from({ length: DAYS_PER_WEEK }, (_, i) => addDays(week, i).slice(5))
+  if (dates.includes('12-25')) return 'christmas'
+  if (dates.includes('01-01')) return 'newyear'
+  return null
+}
+
 /** "Semaine de Noël", "Semaine du Nouvel An", for the weeks holding 25 December and 1 January. */
 export function holidayWeekName(week: string): string | null {
-  const dates = Array.from({ length: DAYS_PER_WEEK }, (_, i) => addDays(week, i).slice(5))
-  if (dates.includes('12-25')) return 'Semaine de Noël'
-  if (dates.includes('01-01')) return 'Semaine du Nouvel An'
-  return null
+  const kind = holidayWeekKind(week)
+  return kind ? HOLIDAY_WEEKS[kind].name : null
+}
+
+/** A week's heading: its holiday, else where it stands ("Semaine prochaine"). */
+export function weekTitle(week: string, current: string): string {
+  return holidayWeekName(week) ?? relativeWeek(week, current)
+}
+
+/** A week in a card title: "Noël", "Nouvel An", else "Semaine prochaine". */
+export function weekShortTitle(week: string, current: string): string {
+  const kind = holidayWeekKind(week)
+  return kind ? HOLIDAY_WEEKS[kind].short : relativeWeek(week, current)
+}
+
+/** "du mercredi 23 décembre au mardi 29 décembre" */
+export function weekSpan(week: string): string {
+  return `du ${formatLongDay(week)} au ${formatLongDay(addDays(week, DAYS_PER_WEEK - 1))}`
+}
+
+// ---------------------------------------------------------------------------
+// the weeks the page shows at once
+
+/** The page shows two weeks side by side in time, so nobody has to page to the second one. */
+export const WINDOW_WEEKS = 2
+
+/**
+ * First week shown: next week, the one people plan for. A holiday week stays in view while it
+ * runs (Christmas week after the reset of the 23rd), its days being the ones that matter.
+ */
+export function defaultFirstWeek(current: string): string {
+  return holidayWeekName(current) ? current : addWeeks(current, 1)
+}
+
+/** The weeks shown from the first one. */
+export function windowWeeks(first: string): string[] {
+  return Array.from({ length: WINDOW_WEEKS }, (_, i) => addWeeks(first, i))
+}
+
+/** "Semaine de Noël et semaine du Nouvel An", "Les deux prochaines semaines", "Cette semaine et la suivante". */
+export function windowTitle(first: string, current: string): string {
+  const second = addWeeks(first, 1)
+  const a = holidayWeekName(first)
+  const b = holidayWeekName(second)
+  if (a && b) return `${a} et ${b.charAt(0).toLowerCase()}${b.slice(1)}`
+  const n = Math.round(daysBetween(current, first) / DAYS_PER_WEEK)
+  if (n === 0) return 'Cette semaine et la suivante'
+  if (n === 1) return 'Les deux prochaines semaines'
+  return `Dans ${n} et ${n + 1} semaines`
 }
 
 // ---------------------------------------------------------------------------

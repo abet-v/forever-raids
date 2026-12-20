@@ -113,6 +113,7 @@ export function WeekEditor({
   }
 
   const answered = answer != null || autosave.state === 'saved'
+  const own = actingAs?.id === character.id
   const evenings = draft.slots.map((s, i) => (slotKind(i) === 'evening' ? 'yes' : s))
   return (
     <div className="flex flex-col gap-3">
@@ -120,7 +121,9 @@ export function WeekEditor({
         {answered ? (
           <SaveStatus autosave={autosave} answered={answered} />
         ) : (
-          <p className="text-sm text-warn">Pas encore répondu : touche les créneaux où tu peux venir.</p>
+          <p className="text-sm text-warn">
+            {own ? 'Pas encore répondu : touche les créneaux où tu peux venir.' : `${character.name} n’a pas encore répondu.`}
+          </p>
         )}
       </div>
       <SlotPicker days={days} value={draft.slots} onChange={setSlots} />
@@ -141,7 +144,7 @@ export function WeekEditor({
           id={commentId}
           value={draft.comment}
           maxLength={AVAILABILITY_LIMITS.comment}
-          placeholder="Dispo après 21 h le 26, pas le 28…"
+          placeholder="Dispo après 21 h samedi, pas lundi…"
           onChange={(e) => setDraft({ ...draft, comment: e.target.value })}
           onFocus={() => {
             typing.current = true
@@ -158,7 +161,7 @@ export function WeekEditor({
       {answer && (
         <div className="flex justify-end border-t border-line pt-3">
           <ConfirmButton variant="ghost" question="Retirer la réponse ?" confirmLabel="Retirer" onConfirm={() => void remove()} loading={removing}>
-            Retirer ma réponse
+            {own ? 'Retirer ma réponse' : 'Retirer sa réponse'}
           </ConfirmButton>
         </div>
       )}
@@ -251,6 +254,7 @@ export function PreferencesEditor({
   }
 
   const answered = prefs != null || autosave.state === 'saved'
+  const own = actingAs?.id === character.id
   return (
     <div className="flex flex-col gap-4">
       <div className="flex min-h-5 flex-wrap items-center justify-between gap-2">
@@ -319,7 +323,7 @@ export function PreferencesEditor({
       {prefs && (
         <div className="flex justify-end border-t border-line pt-3">
           <ConfirmButton variant="ghost" question="Tout effacer ?" confirmLabel="Effacer" onConfirm={() => void remove()} loading={removing}>
-            Effacer mes préférences
+            {own ? 'Effacer mes préférences' : 'Effacer ses préférences'}
           </ConfirmButton>
         </div>
       )}

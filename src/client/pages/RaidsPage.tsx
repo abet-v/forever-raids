@@ -8,9 +8,9 @@ import { Button, buttonClass, EmptyState, ErrorBox, Loading, PageHeader } from '
 import { WowIcon } from '../components/wow.tsx'
 import { useMe } from '../lib/identity.ts'
 import type { SignupStatus } from '../../shared/types.ts'
-import { addWeeks, raidWeekOf } from '../../shared/availability.ts'
+import { raidWeekOf } from '../../shared/availability.ts'
 import { Holly } from '../features/availability/Festive.tsx'
-import { holidayWeekName, isFestive, weekRange } from '../features/availability/week.ts'
+import { defaultFirstWeek, isFestive, weekRange, windowTitle, windowWeeks, WINDOW_WEEKS } from '../features/availability/week.ts'
 import { PlusIcon } from '../features/raid/icons.tsx'
 import { RefreshError } from '../features/raid/RaidBits.tsx'
 import { PastRaidRow, UpcomingRaidCard } from '../features/raid/RaidCards.tsx'
@@ -120,24 +120,31 @@ function OpeningNote({ opening }: { opening: Opening }) {
   )
 }
 
-/** Next week's availability, until the visitor has answered (or always, while we do not know who they are). */
+/**
+ * The two weeks of the availability page, until the visitor has answered both (or always, while
+ * we do not know who they are).
+ */
 function AvailabilityNote() {
   const tz = useConfig().data?.timeZone ?? 'Europe/Paris'
   const [now] = useState(() => Date.now())
-  const next = addWeeks(raidWeekOf(now, tz), 1)
+  const current = raidWeekOf(now, tz)
+  const first = defaultFirstWeek(current)
+  const [a, b] = windowWeeks(first) as [string, string]
   const meId = useMe()
-  const week = useAvailability(next)
-  if (!week.data || week.data.week !== next) return null
-  if (meId != null && week.data.answers.some((a) => a.characterId === meId)) return null
-  const count = week.data.answers.length
+  const weekA = useAvailability(a)
+  const weekB = useAvailability(b)
+  if (weekA.data?.week !== a || weekB.data?.week !== b) return null
+  const answers = [...weekA.data.answers, ...weekB.data.answers]
+  if (meId != null && [weekA.data, weekB.data].every((w) => w.answers.some((x) => x.characterId === meId))) return null
+  // Players who answered at least one of the two weeks.
+  const count = new Set(answers.map((x) => x.characterId)).size
   const festive = isFestive(now)
-  const holiday = holidayWeekName(next)
   return (
     <aside className="mb-6 flex flex-col gap-3 rounded-card border border-gold/30 bg-gold/5 px-4 py-3 sm:flex-row sm:items-center">
       {festive && <Holly className="hidden h-8 w-9 shrink-0 sm:block" />}
       <p className="min-w-0 flex-1 text-sm text-ink">
-        <strong className="font-semibold text-gold-strong">{holiday ?? 'Semaine prochaine'}</strong>{' '}
-        <span className="text-ink-muted">({weekRange(next)})</span> : dis quand tu peux raider, l’aprem ou le soir.{' '}
+        <strong className="font-semibold text-gold-strong">{windowTitle(first, current)}</strong>{' '}
+        <span className="text-ink-muted">({weekRange(first, WINDOW_WEEKS)})</span> : dis quand tu peux raider, l’aprem ou le soir.{' '}
         <span className="text-ink-muted">
           {count === 0 ? 'Personne n’a encore répondu.' : `${count} ${count > 1 ? 'joueurs ont' : 'joueur a'} déjà répondu.`}
         </span>
