@@ -44,26 +44,41 @@ export function RaidForm({
   open,
   onClose,
   raid = null,
+  start,
   onSaved,
 }: {
   open: boolean
   onClose: () => void
   /** The raid to edit; null to create one. */
   raid?: Raid | null
+  /** Start of a new raid (datetime-local value), e.g. a slot picked on the availability page. */
+  start?: string | null
   onSaved?: (raid: Raid) => void
 }) {
   return (
     <Modal open={open} onClose={onClose} title={raid ? 'Modifier le raid' : 'Nouveau raid'}>
-      <RaidFormBody raid={raid} onClose={onClose} onSaved={onSaved} />
+      <RaidFormBody raid={raid} initialStart={start ?? null} onClose={onClose} onSaved={onSaved} />
     </Modal>
   )
 }
 
-function RaidFormBody({ raid, onClose, onSaved }: { raid: Raid | null; onClose: () => void; onSaved?: (raid: Raid) => void }) {
+function RaidFormBody({
+  raid,
+  initialStart,
+  onClose,
+  onSaved,
+}: {
+  raid: Raid | null
+  initialStart: string | null
+  onClose: () => void
+  onSaved?: (raid: Raid) => void
+}) {
   const discord = useConfig().data?.discord
   const canAnnounce = !raid && !!discord?.ready && !!discord.channelId
   // What the form opened with: an edit sends only the fields changed since.
-  const [opened] = useState<RaidDraft>(() => (raid ? draftFromRaid(raid) : newDraft(new Date(), canAnnounce)))
+  const [opened] = useState<RaidDraft>(() =>
+    raid ? draftFromRaid(raid) : newDraft(new Date(), canAnnounce, initialStart ?? undefined),
+  )
   const [draft, setDraft] = useState<RaidDraft>(opened)
   const [errors, setErrors] = useState<DraftErrors>({})
   const toast = useToast()

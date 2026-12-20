@@ -33,6 +33,7 @@ import type {
   RaidLoot,
 } from '../shared/loot.ts'
 import type { RaidRecap } from '../shared/recap.ts'
+import type { AvailabilityWeek, PreferencesOverview, RaidPreferences, SlotAnswer, WeekAnswer } from '../shared/availability.ts'
 import type { AssignmentRow, RaidStrat, StratNote } from '../shared/strat.ts'
 
 export class ApiError extends Error {
@@ -160,6 +161,20 @@ export interface UpsertSignupResult {
   created: boolean
 }
 
+export interface WeekAnswerInput {
+  slots: SlotAnswer[]
+  comment?: string | null
+  actingAs?: string | null
+}
+
+export interface PreferencesInput {
+  slots: SlotAnswer[]
+  nights?: number | null
+  instances?: string[]
+  comment?: string | null
+  actingAs?: string | null
+}
+
 export interface LootImportInput {
   /** The code of /butin export (!FRL1!...). */
   code: string
@@ -269,6 +284,25 @@ export const api = {
   raidRecap: (raidId: number) => request<RaidRecap | null>('GET', `/raids/${raidId}/recap`),
   deleteRecap: (raidId: number) => request<{ ok: true; removed: boolean }>('DELETE', `/raids/${raidId}/recap`),
 
+  /** Every answer for a raid week (its Wednesday, "2026-12-23"). */
+  availability: (week: string) => request<AvailabilityWeek>('GET', `/availability?week=${encodeURIComponent(week)}`),
+  /** A player's whole answer for a week: every slot and the comment. */
+  setAvailability: (week: string, characterId: number, input: WeekAnswerInput) =>
+    request<WeekAnswer>('PUT', `/availability/${encodeURIComponent(week)}/${characterId}`, input),
+  clearAvailability: (week: string, characterId: number, actingAs?: string | null) =>
+    request<{ ok: true; removed: boolean }>(
+      'DELETE',
+      `/availability/${encodeURIComponent(week)}/${characterId}${actingAs ? `?actingAs=${encodeURIComponent(actingAs)}` : ''}`,
+    ),
+  preferences: () => request<PreferencesOverview>('GET', '/preferences'),
+  setPreferences: (characterId: number, input: PreferencesInput) =>
+    request<RaidPreferences>('PUT', `/preferences/${characterId}`, input),
+  clearPreferences: (characterId: number, actingAs?: string | null) =>
+    request<{ ok: true; removed: boolean }>(
+      'DELETE',
+      `/preferences/${characterId}${actingAs ? `?actingAs=${encodeURIComponent(actingAs)}` : ''}`,
+    ),
+
   settings: () => request<Settings>('GET', '/settings'),
   updateSettings: (patch: Partial<Settings>) => request<Settings>('PUT', '/settings', patch),
   discordChannels: () => request<DiscordChannel[]>('GET', '/discord/channels'),
@@ -302,6 +336,9 @@ export const qk = {
   stratAll: ['strat'] as const,
   raidStrat: (raidId: number) => ['strat', raidId] as const,
   raidRecap: (raidId: number) => ['recap', raidId] as const,
+  availabilityAll: ['availability'] as const,
+  availability: (week: string) => ['availability', week] as const,
+  preferences: ['preferences'] as const,
 }
 
 export function useConfig() {
@@ -395,6 +432,20 @@ export function useRaidRecap(raidId: number, enabled = true) {
   return useQuery({ queryKey: qk.raidRecap(raidId), queryFn: () => api.raidRecap(raidId), enabled })
 }
 
+export function useAvailability(week: string | null) {
+  return useQuery({
+    queryKey: qk.availability(week ?? ''),
+    queryFn: () => api.availability(week!),
+    enabled: !!week,
+    // Switching weeks keeps the previous one on screen until the next one arrives.
+    placeholderData: keepPreviousData,
+  })
+}
+
+export function usePreferences(enabled = true) {
+  return useQuery({ queryKey: qk.preferences, queryFn: api.preferences, enabled })
+}
+
 /** Every loot read: a raid's tab, character pages and the /butin stats. */
 export function invalidateLoot(qc: QueryClient) {
   void qc.invalidateQueries({ queryKey: qk.lootAll })
@@ -486,6 +537,9 @@ export function listenLiveUpdates(qc: QueryClient): () => void {
       switch (e.type) {
         case 'raid':
           invalidateRaid(qc, e.raidId)
+          // The availability page lists who raided lately and has not answered.
+          void qc.invalidateQueries({ queryKey: qk.availabilityAll })
+          void qc.invalidateQueries({ queryKey: qk.preferences })
           void qc.invalidateQueries({ queryKey: qk.charactersAll })
           // Character pages list their raids and sign-up statuses.
           void qc.invalidateQueries({ queryKey: ['character'] })
@@ -512,6 +566,9 @@ export function listenLiveUpdates(qc: QueryClient): () => void {
           void qc.invalidateQueries({ queryKey: qk.lootAll, refetchType: 'none' })
           // The strategy tab names its players.
           void qc.invalidateQueries({ queryKey: qk.stratAll })
+          // So does the availability page (name, spec, archived players leave it).
+          void qc.invalidateQueries({ queryKey: qk.availabilityAll })
+          void qc.invalidateQueries({ queryKey: qk.preferences })
           break
         case 'loot':
           invalidateLoot(qc)
@@ -528,6 +585,12 @@ export function listenLiveUpdates(qc: QueryClient): () => void {
           void qc.invalidateQueries({ queryKey: qk.raidRecap(e.raidId) })
           // The raid and the history lists say whether it has one.
           invalidateRaid(qc, e.raidId)
+          break
+        case 'availability':
+          void qc.invalidateQueries({ queryKey: qk.availability(e.week) })
+          break
+        case 'preferences':
+          void qc.invalidateQueries({ queryKey: qk.preferences })
           break
         case 'settings':
           void qc.invalidateQueries({ queryKey: qk.config })

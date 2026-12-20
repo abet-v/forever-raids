@@ -21,6 +21,7 @@ import {
 import type { AppConfig } from './config.ts'
 import { ForbiddenError, HttpError, NotFoundError, ValidationError } from './errors.ts'
 import type { Bus } from './events.ts'
+import { AvailabilityStore } from './availability/store.ts'
 import { createRosterDirectory, syncArmoryGuild } from './gear/directory.ts'
 import { BACKGROUND_WAIT_MS } from './gear/http.ts'
 import { MAX_QUERY_LENGTH, MAX_SUGGESTIONS } from './gear/name-search.ts'
@@ -33,6 +34,7 @@ import { StratStore } from './strat/store.ts'
 import type { Repo } from './repo.ts'
 import type { DiscordService, GearService } from './services.ts'
 import { ADDON_ZIP_PATH, OLD_ADDON_ZIP_PATH } from '../shared/addon.ts'
+import { AVAILABILITY_LIMITS, SLOT_ANSWERS, SLOT_COUNT, type WeekAnswer } from '../shared/availability.ts'
 import { LOOT_KINDS } from '../shared/loot.ts'
 import { STRAT_LIMITS } from '../shared/strat.ts'
 import {
@@ -125,6 +127,24 @@ const assignmentsSchema = z.object({
 
 /** A section of notes; null or empty goes back to the site's default. */
 const stratNoteSchema = z.object({ text: z.string().max(STRAT_LIMITS.notes * 2).nullable() })
+
+/** Every slot of a week, Wednesday afternoon first (src/shared/availability.ts). */
+const slotsSchema = z.array(z.enum(SLOT_ANSWERS)).length(SLOT_COUNT)
+
+/** A player's whole answer for a week; the comment is cleaned and cut by the store. */
+const weekAnswerSchema = z.object({
+  slots: slotsSchema,
+  comment: nullableText(AVAILABILITY_LIMITS.comment * 2),
+  actingAs: z.string().max(60).nullish(),
+})
+
+const preferencesSchema = z.object({
+  slots: slotsSchema,
+  nights: z.number().int().nullish(),
+  instances: z.array(z.string().max(20)).max(10).optional(),
+  comment: nullableText(AVAILABILITY_LIMITS.comment * 2),
+  actingAs: z.string().max(60).nullish(),
+})
 
 const newCharacterSchema = z.object({
   name: z.string().trim().min(2).max(50),
@@ -321,6 +341,7 @@ export function createApp(deps: AppDeps) {
   const loot = new LootStore(repo, { timeZone: config.timezone })
   const strat = new StratStore(repo)
   const recaps = new RecapStore(repo)
+  const availability = new AvailabilityStore(repo, { timeZone: config.timezone })
   const lootItemsAskedAt = new Map<number, number>()
 
   app.onError((err, c) => {
@@ -375,6 +396,7 @@ export function createApp(deps: AppDeps) {
       region: config.region,
       role: c.var.role,
       memberCodeRequired: auth.memberCodeRequired,
+      timeZone: config.timezone,
       discord: discordStatus(c.var.role === 'officer'),
       armory: {
         enabled: deps.gear?.armoryEnabled ?? false,
@@ -609,6 +631,60 @@ export function createApp(deps: AppDeps) {
     const raidId = param(c, 'id')
     const removed = recaps.delete(raidId, actorOf(c))
     if (removed) emit({ type: 'recap', raidId })
+    return c.json({ ok: true, removed })
+  })
+
+  // ---- availability: who can raid when, week by week, and each player's usual rhythm ------
+
+  const viewWeekAnswer = (officer: boolean, a: WeekAnswer): WeekAnswer => ({ ...a, character: viewCharacter(officer, a.character) })
+
+  /** Answers for a raid week (its Wednesday, "2026-12-23"); without one, next week's. */
+  api.get('/availability', (c) => {
+    const officer = c.var.role === 'officer'
+    const week = availability.week(c.req.query('week') ?? availability.defaultWeek())
+    return c.json({
+      ...week,
+      answers: week.answers.map((a) => viewWeekAnswer(officer, a)),
+      missing: week.missing.map((ch) => viewCharacter(officer, ch)),
+    })
+  })
+
+  api.put('/availability/:week/:characterId', async (c) => {
+    const week = c.req.param('week')
+    const characterId = param(c, 'characterId')
+    const { actingAs, ...input } = await readJson(c, weekAnswerSchema)
+    const answer = availability.setWeek(week, characterId, input, actorOf(c, actingAs))
+    emit({ type: 'availability', week })
+    return c.json(viewWeekAnswer(c.var.role === 'officer', answer))
+  })
+
+  api.delete('/availability/:week/:characterId', (c) => {
+    const week = c.req.param('week')
+    const removed = availability.clearWeek(week, param(c, 'characterId'), actorOf(c, c.req.query('actingAs')))
+    if (removed) emit({ type: 'availability', week })
+    return c.json({ ok: true, removed })
+  })
+
+  api.get('/preferences', (c) => {
+    const officer = c.var.role === 'officer'
+    const overview = availability.preferences()
+    return c.json({
+      answers: overview.answers.map((a) => ({ ...a, character: viewCharacter(officer, a.character) })),
+      missing: overview.missing.map((ch) => viewCharacter(officer, ch)),
+    })
+  })
+
+  api.put('/preferences/:characterId', async (c) => {
+    const characterId = param(c, 'characterId')
+    const { actingAs, ...input } = await readJson(c, preferencesSchema)
+    const prefs = availability.setPreferences(characterId, input, actorOf(c, actingAs))
+    emit({ type: 'preferences' })
+    return c.json({ ...prefs, character: viewCharacter(c.var.role === 'officer', prefs.character) })
+  })
+
+  api.delete('/preferences/:characterId', (c) => {
+    const removed = availability.clearPreferences(param(c, 'characterId'), actorOf(c, c.req.query('actingAs')))
+    if (removed) emit({ type: 'preferences' })
     return c.json({ ok: true, removed })
   })
 

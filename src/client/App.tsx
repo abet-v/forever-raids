@@ -8,6 +8,8 @@ import { setMe, useMe } from './lib/identity.ts'
 import { PageBoundary } from './components/ErrorBoundary.tsx'
 import { RefreshError } from './features/raid/RaidBits.tsx'
 import { EMPTY_FILTERS, filterRoster } from './features/character/roster.ts'
+import { Snowflake } from './features/availability/Festive.tsx'
+import { isFestive } from './features/availability/week.ts'
 
 const RaidsPage = lazy(() => import('./pages/RaidsPage.tsx'))
 const RaidPage = lazy(() => import('./pages/RaidPage.tsx'))
@@ -17,9 +19,11 @@ const CharacterPage = lazy(() => import('./pages/CharacterPage.tsx'))
 const AdminPage = lazy(() => import('./pages/AdminPage.tsx'))
 const LootPage = lazy(() => import('./pages/LootPage.tsx'))
 const AddonPage = lazy(() => import('./pages/AddonPage.tsx'))
+const AvailabilityPage = lazy(() => import('./pages/AvailabilityPage.tsx'))
 
 const NAV = [
   { href: '/', label: 'Raids', match: (p: string) => p === '/' || p.startsWith('/raids') },
+  { href: '/dispos', label: 'Dispos', match: (p: string) => p.startsWith('/dispos') },
   { href: '/historique', label: 'Historique', match: (p: string) => p.startsWith('/historique') },
   { href: '/butin', label: 'Butin', match: (p: string) => p.startsWith('/butin') },
   { href: '/roster', label: 'Roster', match: (p: string) => p.startsWith('/roster') || p.startsWith('/persos') },
@@ -60,6 +64,7 @@ export default function App() {
           <Switch>
             <Route path="/" component={RaidsPage} />
             <Route path="/raids/:id/:tab?" component={RaidPage} />
+            <Route path="/dispos/:tab?" component={AvailabilityPage} />
             <Route path="/historique" component={HistoryPage} />
             <Route path="/butin" component={LootPage} />
             <Route path="/roster" component={RosterPage} />
@@ -102,6 +107,8 @@ function Header() {
   }
 
   const nav = officer ? [...NAV, { href: '/reglages', label: 'Réglages', match: (p: string) => p.startsWith('/reglages') }] : NAV
+  // During the holidays the availability page wears its Christmas look: a snowflake points to it.
+  const festive = isFestive(Date.now())
 
   return (
     <header data-sticky-header="" className="sticky top-0 z-30 border-b border-line bg-bg/85 backdrop-blur-md">
@@ -119,11 +126,12 @@ function Header() {
                 href={item.href}
                 aria-current={active ? 'page' : undefined}
                 className={clsx(
-                  'rounded-md px-3 py-1.5 text-sm font-medium whitespace-nowrap transition-colors',
+                  'inline-flex items-center gap-1 rounded-md px-3 py-1.5 text-sm font-medium whitespace-nowrap transition-colors',
                   active ? 'bg-gold/15 text-gold-strong' : 'text-ink-muted hover:bg-surface-3 hover:text-ink',
                 )}
               >
                 {item.label}
+                {festive && item.href === '/dispos' && <Snowflake className="size-3.5 text-gold" />}
               </Link>
             )
           })}

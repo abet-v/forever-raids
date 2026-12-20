@@ -1,13 +1,16 @@
 // Home page: the coming raids with the visitor's own answer, a note while the Forever raids
-// are not out yet, and the last few past raids.
+// are not out yet, a nudge to give next week's availability, and the last few past raids.
 
 import { useMemo, useState } from 'react'
 import { Link, useLocation } from 'wouter'
-import { useCharacter, useIsOfficer, useRaids } from '../api.ts'
-import { Button, EmptyState, ErrorBox, Loading, PageHeader } from '../components/ui.tsx'
+import { useAvailability, useCharacter, useConfig, useIsOfficer, useRaids } from '../api.ts'
+import { Button, buttonClass, EmptyState, ErrorBox, Loading, PageHeader } from '../components/ui.tsx'
 import { WowIcon } from '../components/wow.tsx'
 import { useMe } from '../lib/identity.ts'
 import type { SignupStatus } from '../../shared/types.ts'
+import { addWeeks, raidWeekOf } from '../../shared/availability.ts'
+import { Holly } from '../features/availability/Festive.tsx'
+import { holidayWeekName, isFestive, weekRange } from '../features/availability/week.ts'
 import { PlusIcon } from '../features/raid/icons.tsx'
 import { RefreshError } from '../features/raid/RaidBits.tsx'
 import { PastRaidRow, UpcomingRaidCard } from '../features/raid/RaidCards.tsx'
@@ -52,6 +55,8 @@ export default function RaidsPage() {
       {openings.map((o) => (
         <OpeningNote key={o.date} opening={o} />
       ))}
+
+      <AvailabilityNote />
 
       <section aria-labelledby="upcoming-title">
         <h2 id="upcoming-title" className="mb-3 font-display text-lg font-semibold tracking-wide text-gold">
@@ -111,6 +116,35 @@ function OpeningNote({ opening }: { opening: Opening }) {
         <strong className="font-semibold text-gold-strong">{formatOpeningDate(opening.date)}</strong>{' '}
         <span className="text-ink-muted">({formatDaysUntil(opening.date)})</span> : {raidNamesWithSize(opening.raids)}.
       </p>
+    </aside>
+  )
+}
+
+/** Next week's availability, until the visitor has answered (or always, while we do not know who they are). */
+function AvailabilityNote() {
+  const tz = useConfig().data?.timeZone ?? 'Europe/Paris'
+  const [now] = useState(() => Date.now())
+  const next = addWeeks(raidWeekOf(now, tz), 1)
+  const meId = useMe()
+  const week = useAvailability(next)
+  if (!week.data || week.data.week !== next) return null
+  if (meId != null && week.data.answers.some((a) => a.characterId === meId)) return null
+  const count = week.data.answers.length
+  const festive = isFestive(now)
+  const holiday = holidayWeekName(next)
+  return (
+    <aside className="mb-6 flex flex-col gap-3 rounded-card border border-gold/30 bg-gold/5 px-4 py-3 sm:flex-row sm:items-center">
+      {festive && <Holly className="hidden h-8 w-9 shrink-0 sm:block" />}
+      <p className="min-w-0 flex-1 text-sm text-ink">
+        <strong className="font-semibold text-gold-strong">{holiday ?? 'Semaine prochaine'}</strong>{' '}
+        <span className="text-ink-muted">({weekRange(next)})</span> : dis quand tu peux raider, l’aprem ou le soir.{' '}
+        <span className="text-ink-muted">
+          {count === 0 ? 'Personne n’a encore répondu.' : `${count} ${count > 1 ? 'joueurs ont' : 'joueur a'} déjà répondu.`}
+        </span>
+      </p>
+      <Link href="/dispos" className={buttonClass('primary', 'sm', 'shrink-0 self-start sm:self-auto')}>
+        Donner mes dispos
+      </Link>
     </aside>
   )
 }

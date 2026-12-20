@@ -273,6 +273,35 @@ export const MIGRATIONS: Migration[] = [
   );
   `,
   },
+  // 6: availability. Who can raid when in a raid week (named after its Wednesday, the reset day),
+  // and each player's usual rhythm. Slots are 14 characters, one per afternoon and evening from
+  // Wednesday: "y" yes, "m" maybe, "-" no (src/shared/availability.ts).
+  {
+    sql: `
+  CREATE TABLE availability (
+    week         TEXT NOT NULL,
+    character_id INTEGER NOT NULL REFERENCES characters (id) ON DELETE CASCADE,
+    slots        TEXT NOT NULL,
+    comment      TEXT,
+    created_at   TEXT NOT NULL,
+    updated_at   TEXT NOT NULL,
+    updated_by   TEXT NOT NULL,
+    PRIMARY KEY (week, character_id)
+  );
+  CREATE INDEX availability_character ON availability (character_id);
+
+  CREATE TABLE raid_preferences (
+    character_id INTEGER PRIMARY KEY REFERENCES characters (id) ON DELETE CASCADE,
+    slots        TEXT NOT NULL,
+    nights       INTEGER,
+    instances    TEXT NOT NULL DEFAULT '[]',
+    comment      TEXT,
+    created_at   TEXT NOT NULL,
+    updated_at   TEXT NOT NULL,
+    updated_by   TEXT NOT NULL
+  );
+  `,
+  },
 ]
 
 export type Db = DatabaseSync

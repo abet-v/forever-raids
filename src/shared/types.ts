@@ -322,6 +322,8 @@ export interface PublicConfig {
   role: SessionRole | null
   /** When true, members must enter the guild code before using the site. */
   memberCodeRequired: boolean
+  /** The guild's time zone (IANA name): raid weeks start at the reset in it. */
+  timeZone: string
   discord: {
     /** A bot token is configured. */
     enabled: boolean
@@ -390,3 +392,7 @@ export type LiveEvent =
   | { type: 'strat-notes'; instance: string }
   /** The recap of a raid was published, replaced or removed. */
   | { type: 'recap'; raidId: number }
+  /** Someone's availability for a raid week changed (src/shared/availability.ts). */
+  | { type: 'availability'; week: string }
+  /** Someone's usual raid preferences changed. */
+  | { type: 'preferences' }

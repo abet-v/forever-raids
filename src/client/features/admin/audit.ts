@@ -105,6 +105,12 @@ export const ACTION_LABELS: Record<string, string> = {
   // Journal entries from before the lines carried over by themselves (2026-12-16).
   'strat.copy': 'a repris des assignations d’un autre raid pour',
   'strat.notes': 'a modifié les notes de strat',
+  // Availability page: a player's answer for a raid week (details: the week's Wednesday), their
+  // usual rhythm. Only a first answer and changes made by someone else are logged.
+  'availability.answer': 'a donné les dispos de',
+  'availability.delete': 'a retiré les dispos de',
+  'preferences.save': 'a noté les préférences de raid de',
+  'preferences.delete': 'a effacé les préférences de raid de',
 }
 
 /** Officers usually act on someone else's sign-up. */
@@ -151,6 +157,8 @@ export const FIELD_LABELS: Record<string, string> = {
   discordEvents: 'événements Discord',
   announceRoleId: 'rôle mentionné',
 }
+
+const weekStartFmt = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short', timeZone: 'UTC' })
 
 function parseJson(text: string): unknown {
   try {
@@ -213,6 +221,10 @@ export function auditDetail(entry: Pick<AuditEntry, 'action' | 'details'>): stri
       if (n == null) return details
       return entry.action === 'raid.groups' ? pluralize(Number(n), 'place', 'places') : pluralize(Number(n), 'joueur', 'joueurs')
     }
+    case 'availability.answer':
+    case 'availability.delete':
+      // "2026-12-23" → "semaine du 23 déc."
+      return /^\d{4}-\d{2}-\d{2}$/.test(details) ? `semaine du ${weekStartFmt.format(Date.parse(`${details}T00:00:00Z`))}` : details
     case 'character.gear': {
       // "addon (17 objets)", plural whatever the count. An automatic refresh that drops the
       // armory data writes "armory (0 objets)".
