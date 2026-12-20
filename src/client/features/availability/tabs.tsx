@@ -1,14 +1,15 @@
-// The two tabs of the availability page: a raid week (yours, the guild's count per slot, the
-// calendar of every player) and the usual rhythm, for planning the weeks after the holidays.
+// The two tabs of the availability page: the raid weeks shown together (yours, the guild's count
+// per slot, the calendar of every player) and the usual rhythm, for planning the weeks after the
+// holidays.
 
 import { useMemo, useState, type ReactNode } from 'react'
 import { useLocation } from 'wouter'
 import { useQueryClient } from '@tanstack/react-query'
 import { qk, useAvailability, useCharacters, useConfig, useIsOfficer, usePreferences, useRaids } from '../../api.ts'
-import { Button, Card, ErrorBox, Loading, Modal } from '../../components/ui.tsx'
+import { Button, Card, clsx, ErrorBox, Loading, Modal } from '../../components/ui.tsx'
 import { CharacterName, WowIcon } from '../../components/wow.tsx'
 import { setMe, useMe } from '../../lib/identity.ts'
-import { NIGHTS_CHOICES, PREFERENCE_INSTANCES, raidDayOf, slotDay, slotKind } from '../../../shared/availability.ts'
+import { NIGHTS_CHOICES, PREFERENCE_INSTANCES, raidDayOf, slotDay, slotKind, type SlotAnswer } from '../../../shared/availability.ts'
 import { RAIDS } from '../../../shared/game/raids.ts'
 import type { Character } from '../../../shared/types.ts'
 import { AddCharacterModal } from '../character/AddCharacterModal.tsx'
@@ -16,9 +17,27 @@ import { CharacterPickerView, useCharacterPicker } from '../character/CharacterP
 import { RefreshError } from '../raid/RaidBits.tsx'
 import { RaidForm } from '../raid/RaidForm.tsx'
 import { PreferencesEditor, WeekEditor } from './editors.tsx'
+import { weekLook } from './Festive.tsx'
 import { Comments, GuildCalendar, MissingPlayers } from './GuildCalendar.tsx'
 import { BestSlots, SlotDetail, SlotGrid } from './Summary.tsx'
-import { SLOT_HOURS, bestSlots, raidsBySlot, slotStartInput, summarize, weekDays, weekdays, type DayInfo } from './week.ts'
+import { pluralize } from '../../lib/format.ts'
+import {
+  SLOT_HOURS,
+  bestSlots,
+  holidayWeekKind,
+  holidayWeekName,
+  raidsBySlot,
+  relativeWeek,
+  slotStartInput,
+  summarize,
+  weekDays,
+  weekRange,
+  weekShortTitle,
+  weekSpan,
+  weekTitle,
+  weekdays,
+  type DayInfo,
+} from './week.ts'
 
 /** The visitor's character, from "Qui es-tu ?" (remembered on this device). */
 function useMeCharacter(): { me: Character | null; resolving: boolean } {
@@ -98,12 +117,14 @@ function GuildSummary({
   subtitle,
   raids,
   onCreateRaid,
+  className,
   children,
 }: {
   days: readonly DayInfo[]
   answers: Parameters<typeof SlotDetail>[0]['answers']
-  title: string
+  title: ReactNode
   subtitle: ReactNode
+  className?: string
   raids?: ReturnType<typeof raidsBySlot>
   onCreateRaid?: (index: number) => void
   children?: ReactNode
@@ -112,7 +133,7 @@ function GuildSummary({
   const [picked, setPicked] = useState<number | null>(null)
   const selected = picked ?? bestSlots(summary, 1)[0]?.index ?? null
   return (
-    <Card title={title} subtitle={subtitle} bodyClassName="flex flex-col gap-4 p-4 sm:p-5">
+    <Card title={title} subtitle={subtitle} className={className} bodyClassName="flex flex-col gap-4 p-4 sm:p-5">
       {answers.length === 0 ? (
         <p className="text-sm text-ink-faint">Personne n’a encore répondu.</p>
       ) : (
@@ -137,109 +158,282 @@ function GuildSummary({
 }
 
 // ---------------------------------------------------------------------------
-// a raid week
+// the raid weeks shown together
 
-export function WeekTab({ week, current }: { week: string; current: string }) {
+/** One week's answers and the raids already planned in it; `ready` once the data is that week's. */
+function useWeek(week: string) {
   const tz = useConfig().data?.timeZone ?? 'Europe/Paris'
+  const availability = useAvailability(week)
+  const raidsQuery = useRaids('all')
+  // While another week loads, the query may still hold the previous one's answers.
+  const ready = availability.data?.week === week
+  const days = useMemo(() => weekDays(week), [week])
+  const answers = useMemo(() => (ready ? (availability.data?.answers ?? []) : []), [ready, availability.data])
+  const raids = useMemo(() => raidsBySlot(raidsQuery.data ?? [], week, tz), [raidsQuery.data, week, tz])
+  return { availability, ready, days, answers, raids, tz }
+}
+
+/** Anchor of a week's section, for the chips at the top of the page. */
+export const weekAnchor = (week: string) => `semaine-${week}`
+
+/** "Semaine de Noël" over "Semaine prochaine · du mercredi au mardi, 23 – 29 déc.". */
+function WeekHeading({ week, current }: { week: string; current: string }) {
+  const holiday = holidayWeekName(week)
+  const look = weekLook(holidayWeekKind(week))
+  return (
+    <div>
+      <h3 className={clsx('font-display text-base font-semibold tracking-wide', look.name)}>{weekTitle(week, current)}</h3>
+      <p className="text-xs text-ink-muted">
+        {holiday ? `${relativeWeek(week, current)} · ` : ''}du mercredi au mardi, {weekRange(week)}
+      </p>
+    </div>
+  )
+}
+
+/** The head of a week's section: its name in its colours, its dates, its holidays. */
+function WeekBanner({ week, current, id }: { week: string; current: string; id: string }) {
+  const kind = holidayWeekKind(week)
+  const look = weekLook(kind)
+  const holidays = weekDays(week).filter((d) => d.holiday)
+  return (
+    <header className={clsx('flex items-center gap-3 rounded-card border border-l-4 border-line px-4 py-3 shadow-lg shadow-black/20 sm:px-5', look.banner)}>
+      {look.icon('h-10 w-11 shrink-0')}
+      <div className="min-w-0 flex-1">
+        <h2 id={id} className={clsx('font-display text-xl font-semibold tracking-wide sm:text-2xl', look.name)}>
+          {weekTitle(week, current)}
+        </h2>
+        <p className="text-sm text-ink-muted">
+          {kind ? `${relativeWeek(week, current)} · ` : ''}
+          {weekSpan(week)}
+        </p>
+        {holidays.length > 0 && (
+          <p className={clsx('mt-0.5 text-sm', look.name)}>
+            {holidays.map((d) => `${d.holiday} ${d.short}\u00a0${d.number}`).join(' · ')}
+          </p>
+        )}
+      </div>
+    </header>
+  )
+}
+
+/** A card title followed by the week it is about, in the week's colour: "La guilde · Noël". */
+function weekCardTitle(label: string, week: string, current: string): ReactNode {
+  const look = weekLook(holidayWeekKind(week))
+  return (
+    <>
+      {label} <span className={look.name}>· {weekShortTitle(week, current)}</span>
+    </>
+  )
+}
+
+function WeekLoading({ availability }: { availability: ReturnType<typeof useAvailability> }) {
+  return availability.isError && !availability.data ? (
+    <ErrorBox error={availability.error} />
+  ) : (
+    <Loading label="Chargement des dispos…" />
+  )
+}
+
+/** The visitor's answer for one week. */
+function MyWeek({ week, current, me, usual }: { week: string; current: string; me: Character; usual: readonly SlotAnswer[] | null }) {
+  const { availability, ready, days, answers } = useWeek(week)
+  if (week < current) return <p className="text-sm text-ink-muted">Cette semaine est finie.</p>
+  if (!ready) return <WeekLoading availability={availability} />
+  return (
+    <WeekEditor
+      key={`${week}:${me.id}`}
+      week={week}
+      days={days}
+      character={me}
+      answer={answers.find((a) => a.characterId === me.id) ?? null}
+      usual={usual}
+      actingAs={me}
+    />
+  )
+}
+
+/** The guild's count per slot for one week; officers create a raid from a slot. */
+function GuildWeekSummary({ week, current, onCreateRaid }: { week: string; current: string; onCreateRaid?: (start: string) => void }) {
+  const { availability, ready, days, answers, raids } = useWeek(week)
+  const title = weekCardTitle('La guilde', week, current)
+  const edge = weekLook(holidayWeekKind(week)).card
+  if (!ready)
+    return (
+      <Card title={title} className={edge} bodyClassName="p-4 sm:p-5">
+        <WeekLoading availability={availability} />
+      </Card>
+    )
+  return (
+    <GuildSummary
+      key={week}
+      days={days}
+      answers={answers}
+      title={title}
+      className={edge}
+      subtitle={`${pluralize(answers.length, 'réponse', 'réponses')} · touche un créneau pour voir qui vient`}
+      raids={raids}
+      onCreateRaid={
+        onCreateRaid && week >= current ? (i) => onCreateRaid(slotStartInput(days[slotDay(i)]!.date!, slotKind(i))) : undefined
+      }
+    >
+      {availability.isError && <RefreshError error={availability.error} onRetry={() => void availability.refetch()} />}
+    </GuildSummary>
+  )
+}
+
+/** Every player's answer for one week, those who raid and gave none, and the players' words. */
+function GuildWeekCalendar({
+  week,
+  current,
+  meId,
+  onEdit,
+}: {
+  week: string
+  current: string
+  meId?: number | null
+  onEdit?: (character: Character, week: string) => void
+}) {
+  const { availability, ready, days, answers, raids, tz } = useWeek(week)
+  const summary = useMemo(() => summarize(answers), [answers])
+  const edit = onEdit && week >= current ? (character: Character) => onEdit(character, week) : undefined
+  return (
+    <Card
+      title={weekCardTitle('Calendrier de la guilde', week, current)}
+      subtitle="Chaque joueur, jour par jour, l’après-midi (A) et le soir (S)."
+      className={weekLook(holidayWeekKind(week)).card}
+      bodyClassName="flex flex-col gap-5 p-4 sm:p-5"
+    >
+      {!ready ? (
+        <WeekLoading availability={availability} />
+      ) : (
+        <>
+          {answers.length > 0 ? (
+            <GuildCalendar
+              days={days}
+              answers={answers}
+              summary={summary}
+              raids={raids}
+              today={week === current ? raidDayOf(Date.now(), tz).day : null}
+              meId={meId}
+              onEdit={edit}
+            />
+          ) : (
+            <p className="text-sm text-ink-faint">Le calendrier se remplit au fil des réponses.</p>
+          )}
+          <MissingPlayers characters={availability.data?.missing ?? []} onEdit={edit}>
+            {edit ? ' · touche un nom pour remplir à sa place' : ' parmi ceux qui ont raidé ces dernières semaines'}
+          </MissingPlayers>
+          <Comments answers={answers} />
+        </>
+      )}
+    </Card>
+  )
+}
+
+/** An officer filling in another player's week. */
+function EditWeek({
+  week,
+  current,
+  character,
+  actingAs,
+  usual,
+}: {
+  week: string
+  current: string
+  character: Character
+  actingAs: Character | null
+  usual: readonly SlotAnswer[] | null
+}) {
+  const { availability, ready, days, answers } = useWeek(week)
+  return (
+    <div className="flex flex-col gap-3">
+      <WeekHeading week={week} current={current} />
+      <SlotHoursHint />
+      {ready ? (
+        <WeekEditor
+          key={`${week}:${character.id}`}
+          week={week}
+          days={days}
+          character={character}
+          answer={answers.find((a) => a.characterId === character.id) ?? null}
+          usual={usual}
+          actingAs={actingAs}
+        />
+      ) : (
+        <WeekLoading availability={availability} />
+      )}
+    </div>
+  )
+}
+
+/**
+ * The weeks shown together (WINDOW_WEEKS), one section each, so they never mix: the week's
+ * banner, the visitor's answer beside the guild's count per slot, then the calendar of every
+ * player. Each section wears its week's colours down to the edge of its cards.
+ */
+export function WeeksTab({ weeks, current }: { weeks: readonly string[]; current: string }) {
   const officer = useIsOfficer()
   const [, navigate] = useLocation()
-  const availability = useAvailability(week)
   const prefs = usePreferences()
-  const raidsQuery = useRaids('all')
   const { me, resolving } = useMeCharacter()
-  const [editing, setEditing] = useState<Character | null>(null)
+  const [editing, setEditing] = useState<{ character: Character; week: string } | null>(null)
   const [raidStart, setRaidStart] = useState<string | null>(null)
-
-  const days = useMemo(() => weekDays(week), [week])
-  const answers = useMemo(() => availability.data?.answers ?? [], [availability.data])
-  const summary = useMemo(() => summarize(answers), [answers])
-  const raids = useMemo(() => raidsBySlot(raidsQuery.data ?? [], week, tz), [raidsQuery.data, week, tz])
-  const today = week === current ? raidDayOf(Date.now(), tz).day : null
-  const finished = week < current
-  const answerOf = (id: number) => answers.find((a) => a.characterId === id) ?? null
   const usualOf = (id: number) => prefs.data?.answers.find((p) => p.characterId === id)?.slots ?? null
-  // The data on screen may still be the previous week's while the new one loads.
-  const current_ = availability.data?.week === week
-
-  if (!availability.data)
-    return availability.isError ? <ErrorBox error={availability.error} /> : <Loading label="Chargement des dispos…" />
 
   return (
-    <div className="flex flex-col gap-5">
-      {availability.isError && <RefreshError error={availability.error} onRetry={() => void availability.refetch()} />}
-      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,24rem)_minmax(0,1fr)]">
-        <Card title="Tes dispos" actions={me && <NotYou />} bodyClassName="flex flex-col gap-3 p-4 sm:p-5">
-          {resolving ? (
-            <Loading label="On retrouve ton perso…" />
-          ) : !me ? (
-            <Identify what="donner tes dispos" />
-          ) : finished ? (
-            <p className="text-sm text-ink-muted">Cette semaine est finie.</p>
-          ) : (
-            <>
-              <div className="flex flex-wrap items-center gap-2 text-sm text-ink-muted">
-                Pour <CharacterName character={me} isStatic />
-              </div>
-              <SlotHoursHint />
-              {current_ && (
-                <WeekEditor
-                  key={`${week}:${me.id}`}
-                  week={week}
-                  days={days}
-                  character={me}
-                  answer={answerOf(me.id)}
-                  usual={usualOf(me.id)}
-                  actingAs={me}
-                />
-              )}
-            </>
-          )}
-        </Card>
-        <GuildSummary
-          days={days}
-          answers={answers}
-          title="La guilde"
-          subtitle={`${answers.length} ${answers.length > 1 ? 'réponses' : 'réponse'} · touche un créneau pour voir qui vient`}
-          raids={raids}
-          onCreateRaid={officer && !finished ? (i) => setRaidStart(slotStartInput(days[slotDay(i)]!.date!, slotKind(i))) : undefined}
-        />
-      </div>
-
-      <Card title="Calendrier de la guilde" subtitle="Chaque joueur, jour par jour, l’après-midi (A) et le soir (S)." bodyClassName="flex flex-col gap-5 p-4 sm:p-5">
-        {answers.length > 0 ? (
-          <GuildCalendar
-            days={days}
-            answers={answers}
-            summary={summary}
-            raids={raids}
-            today={today}
-            meId={me?.id}
-            onEdit={officer && !finished ? setEditing : undefined}
-          />
-        ) : (
-          <p className="text-sm text-ink-faint">Le calendrier se remplit au fil des réponses.</p>
-        )}
-        <MissingPlayers characters={availability.data.missing} onEdit={officer && !finished ? setEditing : undefined}>
-          {officer ? ' · touche un nom pour remplir à sa place' : ' parmi ceux qui ont raidé ces dernières semaines'}
-        </MissingPlayers>
-        <Comments answers={answers} />
-      </Card>
+    <div className="flex flex-col gap-10">
+      {weeks.map((week, n) => {
+        const id = weekAnchor(week)
+        return (
+          <section key={week} id={id} aria-labelledby={`${id}-title`} className="flex scroll-mt-40 flex-col gap-5 sm:scroll-mt-20">
+            <WeekBanner week={week} current={current} id={`${id}-title`} />
+            <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,24rem)_minmax(0,1fr)]">
+              <Card
+                title={weekCardTitle('Tes dispos', week, current)}
+                actions={me && n === 0 && <NotYou />}
+                className={weekLook(holidayWeekKind(week)).card}
+                bodyClassName="flex flex-col gap-3 p-4 sm:p-5"
+              >
+                {resolving ? (
+                  <Loading label="On retrouve ton perso…" />
+                ) : !me ? (
+                  n === 0 ? (
+                    <Identify what="donner tes dispos" />
+                  ) : (
+                    <p className="text-sm text-ink-muted">Choisis d’abord ton perso, plus haut.</p>
+                  )
+                ) : (
+                  <>
+                    <div className="flex flex-wrap items-center gap-2 text-sm text-ink-muted">
+                      Pour <CharacterName character={me} isStatic />
+                    </div>
+                    {n === 0 && <SlotHoursHint />}
+                    <MyWeek week={week} current={current} me={me} usual={usualOf(me.id)} />
+                  </>
+                )}
+              </Card>
+              <GuildWeekSummary week={week} current={current} onCreateRaid={officer ? setRaidStart : undefined} />
+            </div>
+            <GuildWeekCalendar
+              week={week}
+              current={current}
+              meId={me?.id}
+              onEdit={officer ? (character, w) => setEditing({ character, week: w }) : undefined}
+            />
+          </section>
+        )
+      })}
 
       {officer && (
-        <Modal open={editing != null} onClose={() => setEditing(null)} title={editing ? `Dispos de ${editing.name}` : 'Dispos'}>
+        <Modal open={editing != null} onClose={() => setEditing(null)} title={editing ? `Dispos de ${editing.character.name}` : 'Dispos'}>
           {editing && (
-            <div className="flex flex-col gap-3">
-              <SlotHoursHint />
-              <WeekEditor
-                key={`${week}:${editing.id}`}
-                week={week}
-                days={days}
-                character={editing}
-                answer={answerOf(editing.id)}
-                usual={usualOf(editing.id)}
-                actingAs={me}
-              />
-            </div>
+            <EditWeek
+              week={editing.week}
+              current={current}
+              character={editing.character}
+              actingAs={me}
+              usual={usualOf(editing.character.id)}
+            />
           )}
         </Modal>
       )}

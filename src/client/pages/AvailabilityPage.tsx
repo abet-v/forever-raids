@@ -1,16 +1,24 @@
-// Availability page (/dispos): each player says when they can raid in a raid week (from one
-// Wednesday 05:00 reset to the next), afternoons and evenings, and the whole guild shows in one
-// calendar. A second tab holds everyone's usual rhythm. During the holidays it wears its
-// Christmas look (FESTIVE_SEASONS).
+// Availability page (/dispos): each player says when they can raid, afternoons and evenings, in
+// the next two raid weeks at once (a raid week runs from one Wednesday 05:00 reset to the next),
+// and the whole guild shows in one calendar per week. A second tab holds everyone's usual rhythm.
+// During the holidays it wears its Christmas look (FESTIVE_SEASONS).
 
 import { useMemo } from 'react'
 import { useLocation, useParams, useSearchParams } from 'wouter'
 import { useConfig } from '../api.ts'
-import { Button, PageHeader, Tabs } from '../components/ui.tsx'
+import { Button, clsx, PageHeader, Tabs } from '../components/ui.tsx'
 import { MAX_WEEKS_AHEAD, addWeeks, isWeekKey, raidWeekOf } from '../../shared/availability.ts'
-import { FestiveBanner, Snowfall } from '../features/availability/Festive.tsx'
-import { PreferencesTab, WeekTab } from '../features/availability/tabs.tsx'
-import { holidayWeekName, isFestive, relativeWeek, weekRange } from '../features/availability/week.ts'
+import { FestiveBanner, Snowfall, weekLook } from '../features/availability/Festive.tsx'
+import { PreferencesTab, WeeksTab, weekAnchor } from '../features/availability/tabs.tsx'
+import {
+  WINDOW_WEEKS,
+  defaultFirstWeek,
+  holidayWeekKind,
+  isFestive,
+  weekRange,
+  weekTitle,
+  windowWeeks,
+} from '../features/availability/week.ts'
 
 type TabKey = 'semaine' | 'preferences'
 
@@ -29,26 +37,43 @@ function Chevron({ side }: { side: 'left' | 'right' }) {
   )
 }
 
-/** Previous and next week around the name of the week shown. */
-function WeekBar({ week, current, onChange }: { week: string; current: string; onChange: (week: string) => void }) {
-  const last = addWeeks(current, MAX_WEEKS_AHEAD)
-  const relative = relativeWeek(week, current)
-  const holiday = holidayWeekName(week)
+/**
+ * The weeks shown, each a chip in its colours that leads to its section, and a step of one week
+ * back or forward for those who look further.
+ */
+function WindowBar({ weeks, current, onChange }: { weeks: readonly string[]; current: string; onChange: (first: string) => void }) {
+  const first = weeks[0]!
+  const lastFirst = addWeeks(current, MAX_WEEKS_AHEAD - (WINDOW_WEEKS - 1))
   return (
-    <div className="flex items-center gap-2 rounded-card border border-line bg-surface/90 px-2 py-2 shadow-lg shadow-black/20 sm:px-3">
-      <Button variant="ghost" size="sm" onClick={() => onChange(addWeeks(week, -1))} disabled={week <= current} aria-label="Semaine précédente">
+    <nav
+      aria-label="Semaines affichées"
+      className="flex items-center gap-2 rounded-card border border-line bg-surface/90 px-2 py-2 shadow-lg shadow-black/20 sm:px-3"
+    >
+      <Button variant="ghost" size="sm" onClick={() => onChange(addWeeks(first, -1))} disabled={first <= current} aria-label="Une semaine plus tôt">
         <Chevron side="left" />
       </Button>
-      <div className="min-w-0 flex-1 text-center" aria-live="polite">
-        <p className="font-display text-base font-semibold tracking-wide text-gold">{holiday ?? relative}</p>
-        <p className="text-sm text-ink-muted">
-          {holiday ? `${relative} · ` : ''}du mercredi au mardi, {weekRange(week)}
-        </p>
+      <div className="flex min-w-0 flex-1 flex-wrap items-center justify-center gap-2" aria-live="polite">
+        {weeks.map((week) => {
+          const look = weekLook(holidayWeekKind(week))
+          return (
+            <a
+              key={week}
+              href={`#${weekAnchor(week)}`}
+              className={clsx('inline-flex min-w-0 items-center gap-2 rounded-lg border px-3 py-1.5 transition-colors', look.chip)}
+            >
+              {look.icon('h-6 w-7 shrink-0')}
+              <span className="min-w-0 text-left leading-tight">
+                <span className={clsx('block font-display text-sm font-semibold tracking-wide', look.name)}>{weekTitle(week, current)}</span>
+                <span className="block text-xs text-ink-muted">{weekRange(week)}</span>
+              </span>
+            </a>
+          )
+        })}
       </div>
-      <Button variant="ghost" size="sm" onClick={() => onChange(addWeeks(week, 1))} disabled={week >= last} aria-label="Semaine suivante">
+      <Button variant="ghost" size="sm" onClick={() => onChange(addWeeks(first, 1))} disabled={first >= lastFirst} aria-label="Une semaine plus tard">
         <Chevron side="right" />
       </Button>
-    </div>
+    </nav>
   )
 }
 
@@ -60,13 +85,16 @@ export default function AvailabilityPage() {
   // Read once: the page does not jump to another week while it is open.
   const now = useMemo(() => Date.now(), [])
   const current = raidWeekOf(now, tz)
-  const fallback = addWeeks(current, 1)
+  // `?semaine=` holds the first week shown, when someone stepped away from the default ones.
+  const fallback = defaultFirstWeek(current)
   const asked = search.get('semaine')
-  const week = isWeekKey(asked) && asked >= current && asked <= addWeeks(current, MAX_WEEKS_AHEAD) ? asked : fallback
+  const lastFirst = addWeeks(current, MAX_WEEKS_AHEAD - (WINDOW_WEEKS - 1))
+  const first = isWeekKey(asked) && asked >= current && asked <= lastFirst ? asked : fallback
+  const weeks = useMemo(() => windowWeeks(first), [first])
   const tab: TabKey = params.tab === 'preferences' ? 'preferences' : 'semaine'
   const festive = isFestive(now)
 
-  const changeWeek = (next: string) =>
+  const changeFirst = (next: string) =>
     setSearch(
       (prev) => {
         const out = new URLSearchParams(prev)
@@ -97,12 +125,12 @@ export default function AvailabilityPage() {
           { key: 'preferences', label: 'Préférences' },
         ]}
         value={tab}
-        onChange={(key) => navigate(key === 'semaine' ? `/dispos${week === fallback ? '' : `?semaine=${week}`}` : '/dispos/preferences')}
+        onChange={(key) => navigate(key === 'semaine' ? `/dispos${first === fallback ? '' : `?semaine=${first}`}` : '/dispos/preferences')}
       />
       {tab === 'semaine' ? (
         <div className="flex flex-col gap-5">
-          <WeekBar week={week} current={current} onChange={changeWeek} />
-          <WeekTab week={week} current={current} />
+          <WindowBar weeks={weeks} current={current} onChange={changeFirst} />
+          <WeeksTab weeks={weeks} current={current} />
         </div>
       ) : (
         <PreferencesTab />

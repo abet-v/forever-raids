@@ -8,7 +8,9 @@ import { SaveQueue, type SaveState } from '../../src/client/features/availabilit
 import {
   bestSlots,
   byRole,
+  defaultFirstWeek,
   holidayOf,
+  holidayWeekKind,
   holidayWeekName,
   isFestive,
   nextAnswer,
@@ -20,7 +22,12 @@ import {
   summarize,
   weekDays,
   weekRange,
+  weekShortTitle,
+  weekSpan,
+  weekTitle,
   weekdays,
+  windowTitle,
+  windowWeeks,
 } from '../../src/client/features/availability/week.ts'
 import { actionLabel, auditDetail } from '../../src/client/features/admin/audit.ts'
 
@@ -40,8 +47,9 @@ describe('labels', () => {
   })
 
   it('name a week by its dates and by where it stands', () => {
-    expect(weekRange('2026-12-23')).toBe('23 – 29 déc.')
-    expect(weekRange('2026-12-30')).toBe('30 déc. – 5 janv.')
+    // No-break spaces: a date or a range never splits across two lines.
+    expect(weekRange('2026-12-23')).toBe('23\u00a0– 29\u00a0déc.')
+    expect(weekRange('2026-12-30')).toBe('30\u00a0déc.\u00a0– 5\u00a0janv.')
     expect(relativeWeek('2026-12-16', '2026-12-16')).toBe('Cette semaine')
     expect(relativeWeek('2026-12-23', '2026-12-16')).toBe('Semaine prochaine')
     expect(relativeWeek('2027-01-06', '2026-12-16')).toBe('Dans 3 semaines')
@@ -84,6 +92,30 @@ describe('holidays', () => {
     expect(holidayWeekName('2026-12-23')).toBe('Semaine de Noël')
     expect(holidayWeekName('2026-12-30')).toBe('Semaine du Nouvel An')
     expect(holidayWeekName('2026-12-16')).toBeNull()
+    expect(holidayWeekKind('2026-12-23')).toBe('christmas')
+    expect(holidayWeekKind('2026-12-30')).toBe('newyear')
+    expect(holidayWeekKind('2027-01-06')).toBeNull()
+    expect(weekShortTitle('2026-12-23', '2026-12-16')).toBe('Noël')
+    expect(weekShortTitle('2026-12-30', '2026-12-16')).toBe('Nouvel An')
+    expect(weekShortTitle('2027-01-20', '2027-01-13')).toBe('Semaine prochaine')
+    expect(weekSpan('2026-12-30')).toBe('du mercredi 30 décembre au mardi 5 janvier')
+  })
+
+  it('show Christmas and New Year together, and keep Christmas week in view while it runs', () => {
+    // Sunday 20 December: the week of the 16th runs; next come Christmas and New Year.
+    expect(defaultFirstWeek('2026-12-16')).toBe('2026-12-23')
+    expect(windowWeeks('2026-12-23')).toEqual(['2026-12-23', '2026-12-30'])
+    expect(windowTitle('2026-12-23', '2026-12-16')).toBe('Semaine de Noël et semaine du Nouvel An')
+    expect(weekRange('2026-12-23', 2)).toBe('23\u00a0déc.\u00a0– 5\u00a0janv.')
+    // After the reset of the 23rd, Christmas week is the current one and stays first.
+    expect(defaultFirstWeek('2026-12-23')).toBe('2026-12-23')
+    expect(windowTitle('2026-12-23', '2026-12-23')).toBe('Semaine de Noël et semaine du Nouvel An')
+    // Outside the holidays: next week and the one after.
+    expect(defaultFirstWeek('2027-01-13')).toBe('2027-01-20')
+    expect(windowTitle('2027-01-20', '2027-01-13')).toBe('Les deux prochaines semaines')
+    expect(windowTitle('2027-01-13', '2027-01-13')).toBe('Cette semaine et la suivante')
+    expect(weekTitle('2026-12-30', '2026-12-16')).toBe('Semaine du Nouvel An')
+    expect(weekTitle('2027-01-27', '2027-01-13')).toBe('Dans 2 semaines')
   })
 
   it('wear the Christmas look until the reset after New Year', () => {
