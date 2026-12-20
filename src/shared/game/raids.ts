@@ -33,6 +33,8 @@ export interface RaidInfo {
   size: number
   /** open: in the game (possibly from opensAt). upcoming: announced, no date. custom: free-form event. */
   availability: 'open' | 'upcoming' | 'custom'
+  /** A dungeon run as a raid group (UBRS): not offered in the raid preferences. */
+  dungeon?: boolean
   /** ISO date the raid opens, when it is in the future. */
   opensAt?: string
   bosses: BossInfo[]
@@ -152,6 +154,7 @@ const LIST: RaidInfo[] = [
     short: 'UBRS',
     size: 10,
     availability: 'open',
+    dungeon: true,
     icon: 'achievement_boss_generaldrakkisath',
     roleTargets: { tank: [1, 2], healer: [2, 3] },
     notes: [

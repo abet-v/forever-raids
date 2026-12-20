@@ -26,9 +26,9 @@ export function defaultInstance(): string {
   return RAID_LIST.find((r) => r.availability === 'open')?.key ?? RAID_LIST[0]?.key ?? 'other'
 }
 
-export function newDraft(now: Date, announce: boolean): RaidDraft {
+/** A new raid: next Wednesday 21:00 unless `start` (a datetime-local value) says otherwise. */
+export function newDraft(now: Date, announce: boolean, start: string = defaultStartInput(now)): RaidDraft {
   const instance = defaultInstance()
-  const start = defaultStartInput(now)
   return {
     instance,
     title: suggestTitle(instance, parseLocalInput(start)),

@@ -11,6 +11,11 @@ Site d'organisation des raids de la guilde sur **WoW Forever** :
   toute l'instance) et qui fait quoi sur chaque boss du raid, avec un récapitulatif par joueur ; un raid reprend les
   assignations du raid précédent de la même instance, boss par boss, tant qu'on ne les change pas ;
 - fiche de chaque personnage : stuff porté avec infobulles Wowhead, spé détectée, présence, historique ;
+- page **Dispos** (`/dispos`) : chaque joueur coche, jour par jour, l'aprem et le soir où il peut raider la semaine
+  suivante (dispo, peut-être, pas dispo). La semaine de raid suit le reset du mercredi à 5 h, heure de Paris. Le
+  calendrier montre tout le monde, les créneaux les plus remplis et les rôles présents ; un officier crée un raid
+  depuis un créneau. L'onglet **Préférences** garde le rythme habituel de chacun (créneaux, soirs par semaine, raids
+  qui tentent) ;
 - **historique** des raids passés : présence notée, boss tués, lien des logs, compte rendu ;
 - onglet **Récap** des raids terminés : le récit de la soirée publié après l'analyse des logs (chiffres, essais sur
   chaque boss, courbes, classements, ce qu'il faut changer), avec les présents et le mot des officiers. Il se

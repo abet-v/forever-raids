@@ -101,3 +101,61 @@
     scrollbar-color: var(--color-line-strong) transparent;
   }
 }
+
+/*
+  Christmas look of the availability page (src/client/features/availability/Festive.tsx): snow
+  falling over the page, swaying a little, and twinkling lights. Nothing moves for people who ask
+  for less motion.
+*/
+@keyframes festive-fall {
+  from {
+    transform: translate3d(0, -4vh, 0);
+  }
+  to {
+    transform: translate3d(var(--festive-drift, 0px), 104vh, 0);
+  }
+}
+@keyframes festive-sway {
+  from {
+    transform: translateX(-7px);
+  }
+  to {
+    transform: translateX(7px);
+  }
+}
+@keyframes festive-twinkle {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+.festive-fall {
+  position: absolute;
+  top: 0;
+  animation: festive-fall linear infinite;
+  will-change: transform;
+}
+.festive-sway {
+  display: block;
+  animation: festive-sway ease-in-out infinite alternate;
+}
+.festive-dot {
+  display: block;
+  border-radius: 9999px;
+  background: #f4f0e7;
+  box-shadow: 0 0 4px rgb(244 240 231 / 0.55);
+}
+.festive-bulb {
+  animation: festive-twinkle 2.6s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .festive-fall {
+    display: none;
+  }
+  .festive-bulb {
+    animation: none;
+  }
+}
